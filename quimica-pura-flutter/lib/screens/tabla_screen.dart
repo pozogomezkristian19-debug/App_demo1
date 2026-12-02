@@ -123,9 +123,8 @@ class _TablaScreenState extends State<TablaScreen>
   /// desaparecen; al volver a "Todos" reaparecen.
   Widget _floatingActions(BuildContext context) {
     if (_filterCategory != null) return const SizedBox.shrink();
-    return Column(
+    return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         _FloatingPill(
           icon: LucideIcons.arrowLeftRight,
@@ -136,7 +135,7 @@ class _TablaScreenState extends State<TablaScreen>
             );
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(width: 12),
         _FloatingPill(
           icon: LucideIcons.circleHelp,
           label: tr('quizShort'),
@@ -313,14 +312,21 @@ class _TablaScreenState extends State<TablaScreen>
     }
     // Botones flotantes fijos abajo a la derecha, encima del
     // contenido: no se desplazan con el scroll de la página.
-    return Stack(
+    // Comparar y Quiz (2026-12-02, Kristian: «lo de comparar y quiz
+    // tapan la leyenda»): ya NO flotan encima del contenido. Van en
+    // su propia franja fija abajo a la derecha, una al lado de la
+    // otra, y la página con scroll termina justo encima de ellas:
+    // así nunca tapan la leyenda ni nada, con cualquier tamaño de
+    // letra o de pantalla del teléfono.
+    final actions = _floatingActions(context);
+    return Column(
       children: [
-        content,
-        Positioned(
-          right: 16,
-          bottom: 16,
-          child: _floatingActions(context),
-        ),
+        Expanded(child: content),
+        if (_filterCategory == null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+            child: Align(alignment: Alignment.centerRight, child: actions),
+          ),
       ],
     );
   }
@@ -726,7 +732,9 @@ class _TablaScreenState extends State<TablaScreen>
         // El padding de 116 NO se toca: es lo que protege la
         // leyenda de las píldoras.
         Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 116),
+      // 2026-12-02: las píldoras ya no flotan encima (van en su
+      // franja propia), así que el hueco de 116 dp ya no hace falta.
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
