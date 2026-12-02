@@ -41,6 +41,7 @@ void showElementSheet(BuildContext context, ChemicalElement e) {
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 250),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
+      var closing = false;
       return Stack(
         children: [
           // UN solo difuminado uniforme + velo, a pantalla completa.
@@ -69,13 +70,31 @@ void showElementSheet(BuildContext context, ChemicalElement e) {
               alignment: Alignment.bottomCenter,
               child: Material(
                 color: Colors.transparent,
-                child: DraggableScrollableSheet(
-                  initialChildSize: 0.6,
-                  minChildSize: 0.35,
-                  maxChildSize: 0.95,
-                  expand: false,
-                  builder: (context, scrollController) => ElementSheet(
-                      element: e, scrollController: scrollController),
+                // Arrastrar para cerrar (2026-12-02, Kristian: «solo
+                // tengo que tocar afuera y no se arrastra la pantalla
+                // hasta quitarse»): la hoja baja con el dedo hasta 0 y,
+                // al pasar por debajo del 25 %, se cierra sola. Con
+                // snap, si la sueltas a medias vuelve al 60 % o se
+                // cierra, según lo que quede más cerca. Tocar fuera
+                // sigue cerrándola.
+                child: NotificationListener<DraggableScrollableNotification>(
+                  onNotification: (n) {
+                    if (n.extent < 0.25 && !closing) {
+                      closing = true;
+                      Navigator.of(dialogContext).maybePop();
+                    }
+                    return false;
+                  },
+                  child: DraggableScrollableSheet(
+                    initialChildSize: 0.6,
+                    minChildSize: 0.0,
+                    maxChildSize: 0.95,
+                    snap: true,
+                    snapSizes: const [0.6],
+                    expand: false,
+                    builder: (context, scrollController) => ElementSheet(
+                        element: e, scrollController: scrollController),
+                  ),
                 ),
               ),
             ),
