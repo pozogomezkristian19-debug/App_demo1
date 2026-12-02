@@ -988,6 +988,18 @@ class _MelliQuiAppState extends State<MelliQuiApp> with WidgetsBindingObserver {
           theme: _lightTheme(),
           darkTheme: _darkTheme(),
           themeMode: _themeMode,
+          // Tamaño de letra fijo al de diseño (2026-12-02, Kristian:
+          // «¿por qué la siento más grande? Todo más grande»): Quemia
+          // seguía el tamaño de letra del sistema SIN límite, así que
+          // con la letra del teléfono en grande TODO crecía (textos,
+          // píldoras, leyenda) y las cosas se encimaban. Ahora la
+          // letra se queda en el tamaño con el que se diseñó (1,0),
+          // sin importar el ajuste del teléfono.
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            minScaleFactor: 1.0,
+            maxScaleFactor: 1.0,
+            child: child ?? const SizedBox.shrink(),
+          ),
           // Sin barra de desplazamiento global (corrección
           // 2026-11-12, Kristian): la barra bonita SOLO va en
           // las pantallas de estudio (detalle de tema, glosario,
