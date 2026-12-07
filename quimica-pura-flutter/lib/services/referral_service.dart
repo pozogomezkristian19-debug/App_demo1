@@ -151,7 +151,7 @@ class ReferralState {
   /// clave que la tarjeta "Mensaje listo" de la pantalla.
   String shareMessage() =>
       '${tr('referralMessageBody').replaceAll('{code}', code)} '
-      'https://quemia-8410a.web.app';
+      'https://quemia.uniqagency.org';
 }
 
 class ReferralService {

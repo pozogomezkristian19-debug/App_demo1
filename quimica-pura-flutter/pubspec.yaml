@@ -1,7 +1,7 @@
 name: quimica_pura
 description: "Melli-Qui — Química Pura para universidad: solucionadores paso a paso, tabla periódica interactiva, temas de estudio, tests con explicación y tips de examen."
 publish_to: 'none'
-version: 1.0.3+4
+version: 1.0.5+6
 
 environment:
   sdk: ^3.5.0
@@ -12,7 +12,7 @@ environment:
 # para repasar) se guardan en el teléfono con SharedPreferences.
 dependencies:
   audioplayers: ^6.8.1
-  cloud_firestore: ^5.6.0
+
   device_info_plus: ^13.3.0
   firebase_auth: ^5.7.0
   firebase_core: ^3.13.0

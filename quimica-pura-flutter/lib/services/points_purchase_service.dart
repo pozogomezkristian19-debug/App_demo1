@@ -17,10 +17,10 @@
 // AnalyticsSync._writeSnapshot).
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import 'analytics_sync.dart';
+import 'pb_repository.dart';
 import 'auth_service.dart';
 import 'premium.dart';
 import 'premium_service.dart';
@@ -279,10 +279,10 @@ class PointsPurchaseService {
       } on TimeoutException {
         // Conexión lenta: se reintenta una vez.
         failure = 'timeout';
-      } on FirebaseException catch (e) {
+      } on PbHttpException catch (e) {
         // Sin permiso no se reintenta: volver a intentarlo no
         // cambia nada.
-        if (e.code == 'permission-denied') {
+        if (e.status == 400 || e.status == 403 || e.status == 404) {
           lastSubmitError = 'denied';
           return false;
         }

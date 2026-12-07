@@ -67,6 +67,7 @@ import 'services/update_check.dart';
 import 'services/user_prefs.dart';
 import 'services/accent.dart';
 import 'services/analytics_sync.dart';
+import 'services/pb_backend.dart';
 import 'services/remote_tuning.dart';
 import 'services/announcements_service.dart';
 import 'services/auth_service.dart';
@@ -94,12 +95,12 @@ import 'widgets/theme_toggle.dart';
 
 /// URL de la página de descarga de Melli-Qui (landing en GitHub Pages).
 const String kLandingUrl =
-    'https://pozogomezkristian19-debug.github.io/App_demo1/';
+    'https://quemia.uniqagency.org';
 
 /// Página pública de Quemia (Firebase Hosting, la misma de la bio
 /// de Instagram): es lo que se comparte al tocar "Compartir" — la
 /// invitación a la app con esta página, sin el APK.
-const String kShareUrl = 'https://quemia-8410a.web.app';
+const String kShareUrl = 'https://quemia.uniqagency.org';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -120,6 +121,9 @@ Future<void> main() async {
   // inicio con Google cambia el uid (fallback
   // credential-already-in-use), el progreso del anónimo se fusiona
   // en el uid de Google antes de dar el inicio por bueno.
+  // Servidor propio (2026-12-04): la sesión de quemia.uniqagency.org
+  // se lee del teléfono antes de todo (lectura local, sin red).
+  await PbBackend.load();
   AuthService.migrateProgressOnUidChange =
       AnalyticsSync.migrateAnonymousProgress;
   // Sesión anónima automática (ronda fix8): el uid es la identidad

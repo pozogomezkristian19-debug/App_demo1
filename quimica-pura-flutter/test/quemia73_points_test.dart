@@ -496,7 +496,7 @@ void main() {
     test('la pública es 1.0 y la interna sigue en 7.7 (el comprobador '
         'compara la interna)', () {
       expect(kDisplayVersion, '1.0');
-      expect(kAppVersion, '7.7');
+      expect(kAppVersion, '7.8');
     });
 
     testWidgets('Ajustes muestra "Versión instalada: 1.0"',
@@ -547,7 +547,7 @@ void main() {
       );
       final context = tester.element(find.byType(Scaffold));
       const info = UpdateInfo(
-        latest: '7.7',
+        latest: '7.8',
         apkUrl: 'https://example.com/app.apk',
         notes: 'Novedades',
         force: false,

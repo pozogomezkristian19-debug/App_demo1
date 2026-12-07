@@ -19,11 +19,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'analytics_sync.dart';
 import 'shop_item.dart';
 
 /// Cómo se leen los documentos: se inyecta en tests para simular
@@ -135,13 +135,9 @@ class RemoteShopCatalog {
   /// `orderBy` combinados, que exigirían un índice compuesto en
   /// Firestore); los inactivos se filtran en `_parse`.
   static Future<List<Map<String, dynamic>>> _firestoreFetch() async {
-    final snap = await FirebaseFirestore.instance
-        .collection('shop_items')
-        .orderBy('sortOrder')
-        .get();
-    return snap.docs
-        .map((d) => <String, dynamic>{...d.data(), 'id': d.id})
-        .toList();
+    final rows = await AnalyticsSync.repository
+        .queryDocs('shop_items', orderByField: 'sortOrder', limit: 500);
+    return rows;
   }
 
   Future<void> _saveCache(List<ShopItem> items) async {

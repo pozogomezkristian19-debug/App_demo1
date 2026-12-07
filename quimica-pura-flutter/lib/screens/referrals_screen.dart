@@ -134,7 +134,7 @@ class _ReferralsScreenState extends State<ReferralsScreen> {
     try {
       final ok = await launchUrl(
         Uri.parse(
-            'fb-messenger://share?link=${Uri.encodeComponent('https://quemia-8410a.web.app')}'),
+            'fb-messenger://share?link=${Uri.encodeComponent('https://quemia.uniqagency.org')}'),
         mode: LaunchMode.externalApplication,
       );
       if (ok || !mounted) return;

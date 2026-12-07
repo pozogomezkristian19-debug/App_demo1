@@ -33,6 +33,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'pb_backend.dart';
 import 'otp_web_fetch_stub.dart'
     if (dart.library.js_interop) 'otp_web_fetch.dart' as web_fetch;
 
@@ -230,8 +231,14 @@ class AppsScriptOtpTransport implements OtpTransport {
         _token = token ?? kAppsScriptOtpToken,
         _client = client;
 
-  /// URL de la aplicación web del script "Quemia OTP" (termina en
-  /// /exec), desplegada 2026-11-14 08:04 en su cuenta.
+  /// URL de la aplicación web del script «Quemia Correos» (termina en
+  /// /exec), en el Gmail personal de Kristian (2026-11-26). El script
+  /// manda el código por la fuente de correo ACTIVA que él elige en el
+  /// Admin → «Correos» (Gmail, Brevo, Mailjet…); cambiar de fuente NO
+  /// necesita compilar la app. El script viejo «Quemia OTP» vivía en
+  /// quemia.app@gmail.com y ya no responde (403).
+  ///
+  /// >>> REEMPLAZAR tras desplegar: pegar aquí la URL /exec nueva. <<<
   /// Mientras esté el marcador AUN_SIN_DESPLEGAR, mandar el código
   /// falla y la UI lo dice claro ("No se pudo mandar el código").
   static const kAppsScriptOtpUrl =
@@ -523,6 +530,43 @@ class FakeOtpTransport implements OtpTransport {
 }
 
 /// Fachada del OTP: la UI solo usa estos tres métodos. NUNCA lanza.
+/// Transporte del servidor propio (2026-12-04): el código lo genera y
+/// lo guarda quemia.uniqagency.org (no el teléfono) y lo manda por el
+/// remitente activo (hoy el script «Quemia Correos», soporte.quemia).
+/// Así el registro por correo ya no pasa por Firebase. El código
+/// comprobado queda en [PbBackend.verifiedCodes] para que el registro
+/// lo presente al crear la cuenta.
+class ServerOtpTransport implements OtpTransport {
+  @override
+  Future<bool> sendCode(String email, OtpPurpose purpose) async {
+    final r = await PbBackend.sendCode(email, purpose.apiValue);
+    return r.ok;
+  }
+
+  @override
+  Future<OtpVerifyResult> verifyCode(
+      String email, String code, OtpPurpose purpose) async {
+    final r = await PbBackend.verifyCode(email, code.trim(), purpose.apiValue);
+    if (r.ok) {
+      PbBackend.verifiedCodes[email.trim().toLowerCase()] =
+          (code.trim(), purpose.apiValue);
+      return OtpVerifyResult.valid;
+    }
+    return switch (r.error) {
+      'expired' => OtpVerifyResult.expired,
+      'too_many_attempts' => OtpVerifyResult.exhausted,
+      'no_code' => OtpVerifyResult.missing,
+      _ => OtpVerifyResult.wrong,
+    };
+  }
+
+  @override
+  Future<bool> resetPassword(String email, String code, String newPassword) async {
+    final r = await PbBackend.resetPassword(email, code.trim(), newPassword);
+    return r.ok;
+  }
+}
+
 class OtpService {
   OtpService._();
 
@@ -531,7 +575,7 @@ class OtpService {
   /// Transporte de verdad (singleton: los códigos pendientes viven
   /// en su mapa en memoria; crear uno nuevo en cada llamada los
   /// perdería entre mandar y comprobar).
-  static final OtpTransport _defaultTransport = AppsScriptOtpTransport();
+  static final OtpTransport _defaultTransport = ServerOtpTransport();
 
   static OtpTransport get _transport => _transportOverride ?? _defaultTransport;
 

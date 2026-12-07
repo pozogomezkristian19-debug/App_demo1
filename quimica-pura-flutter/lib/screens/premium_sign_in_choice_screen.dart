@@ -31,7 +31,10 @@
 // Diseño: pantalla FIJA, sin deslizar (como el paywall v3).
 // Textos en español fijos, como el paywall (no tr()).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/auth_service.dart';
 import '../services/premium_service.dart';
@@ -117,10 +120,19 @@ class _PremiumSignInChoiceScreenState
       _error = null;
       _resetDone = null;
     });
-    await AuthService.sendPasswordResetEmail(email);
+    final ok = await AuthService.sendPasswordResetEmail(email);
     if (!mounted) return;
-    setState(() =>
-        _resetDone = 'Te mandamos un enlace para cambiar tu contraseña.');
+    setState(() => _resetDone = ok
+        ? 'Te mandamos un código de 6 cifras. Ponlo en la página que se abre '
+            'para cambiar tu contraseña.'
+        : 'No se pudo mandar el código. Inténtalo de nuevo.');
+    if (ok) {
+      // Servidor propio: el cambio se hace en quemia.uniqagency.org.
+      unawaited(launchUrl(
+          Uri.parse('https://quemia.uniqagency.org/recuperar/'
+              '?e=${Uri.encodeComponent(email)}'),
+          mode: LaunchMode.externalApplication));
+    }
   }
 
   @override

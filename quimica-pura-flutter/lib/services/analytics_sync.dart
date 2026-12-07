@@ -130,7 +130,6 @@
 
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -138,6 +137,7 @@ import 'package:uuid/uuid.dart';
 import '../data/topics.dart';
 import 'app_version.dart';
 import 'auth_service.dart';
+import 'pb_repository.dart';
 import 'progress.dart';
 import 'remote_tuning.dart';
 import 'social_service.dart';
@@ -251,160 +251,6 @@ abstract class AnalyticsRepository {
   /// documento no exista), false si no hay red o no hay permiso.
   /// La UI lo usa para sus estados tranquilos sin internet.
   Future<bool> ping(String collection, String docId);
-}
-
-/// Implementación real con Cloud Firestore.
-class FirestoreAnalyticsRepository implements AnalyticsRepository {
-  FirebaseFirestore get _db => FirebaseFirestore.instance;
-
-  @override
-  Future<Map<String, dynamic>?> getUser(String deviceId) async {
-    final snap = await _db.collection('users').doc(deviceId).get();
-    return snap.data();
-  }
-
-  @override
-  Future<void> setUser(String deviceId, Map<String, dynamic> data) async {
-    await _db
-        .collection('users')
-        .doc(deviceId)
-        .set(data, SetOptions(merge: true));
-  }
-
-  @override
-  Stream<List<Map<String, dynamic>>> leaderboard() {
-    return _db
-        .collection('users')
-        .orderBy('points', descending: true)
-        .limit(100)
-        .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => <String, dynamic>{'deviceId': d.id, ...d.data()})
-            .toList());
-  }
-
-  @override
-  Future<Map<String, dynamic>?> getSettings() async {
-    final snap = await _db.collection('settings').doc('app').get();
-    return snap.data();
-  }
-
-  @override
-  Future<Map<String, dynamic>?> getDoc(String collection, String docId) async {
-    final snap = await _db.collection(collection).doc(docId).get();
-    final data = snap.data();
-    return data == null ? null : <String, dynamic>{'id': snap.id, ...data};
-  }
-
-  @override
-  Future<void> setDoc(
-      String collection, String docId, Map<String, dynamic> data,
-      {bool merge = true}) async {
-    final ref = _db.collection(collection).doc(docId);
-    if (merge) {
-      await ref.set(data, SetOptions(merge: true));
-    } else {
-      await ref.set(data);
-    }
-  }
-
-  @override
-  Future<String> createDoc(String collection, Map<String, dynamic> data) async {
-    final ref = await _db.collection(collection).add(data);
-    return ref.id;
-  }
-
-  @override
-  Future<void> deleteDoc(String collection, String docId) async {
-    await _db.collection(collection).doc(docId).delete();
-  }
-
-  @override
-  Future<List<Map<String, dynamic>>> queryDocs(
-    String collection, {
-    String? whereField,
-    Object? isEqualTo,
-    String? orderByField,
-    bool descending = false,
-    int? limit,
-  }) async {
-    Query<Map<String, dynamic>> q = _db.collection(collection);
-    if (whereField != null) {
-      q = q.where(whereField, isEqualTo: isEqualTo);
-    }
-    if (orderByField != null) {
-      q = q.orderBy(orderByField, descending: descending);
-    }
-    if (limit != null) q = q.limit(limit);
-    final snap = await q.get();
-    return snap.docs
-        .map((d) => <String, dynamic>{'id': d.id, ...d.data()})
-        .toList();
-  }
-
-  @override
-  Future<List<Map<String, dynamic>>> queryDocsByIdPrefix(
-    String collection,
-    String prefix, {
-    int? limit,
-  }) async {
-    // Rango sobre el id del documento ('bre' → ['bre', 'bre\uf8ff')):
-    // el índice es el automático de ids, sin índice compuesto.
-    Query<Map<String, dynamic>> q = _db.collection(collection);
-    q = q
-        .where(FieldPath.documentId, isGreaterThanOrEqualTo: prefix)
-        .where(FieldPath.documentId, isLessThan: '$prefix\uf8ff')
-        .orderBy(FieldPath.documentId);
-    if (limit != null) q = q.limit(limit);
-    final snap = await q.get();
-    return snap.docs
-        .map((d) => <String, dynamic>{'id': d.id, ...d.data()})
-        .toList();
-  }
-
-  @override
-  Stream<Map<String, dynamic>?> watchDoc(String collection, String docId) {
-    return _db.collection(collection).doc(docId).snapshots().map((snap) {
-      final data = snap.data();
-      return data == null ? null : <String, dynamic>{'id': snap.id, ...data};
-    });
-  }
-
-  @override
-  Future<void> addToArray(
-      String collection, String docId, String field, Object value) async {
-    await _db.collection(collection).doc(docId).set(
-      {
-        field: FieldValue.arrayUnion([value])
-      },
-      SetOptions(merge: true),
-    );
-  }
-
-  @override
-  Future<void> removeFromArray(
-      String collection, String docId, String field, Object value) async {
-    await _db.collection(collection).doc(docId).set(
-      {
-        field: FieldValue.arrayRemove([value])
-      },
-      SetOptions(merge: true),
-    );
-  }
-
-  @override
-  Future<bool> ping(String collection, String docId) async {
-    try {
-      await _db
-          .collection(collection)
-          .doc(docId)
-          .get(const GetOptions(source: Source.server))
-          .timeout(const Duration(seconds: 5));
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
 }
 
 /// Fusión profunda de mapas (la misma que hace Firestore con
@@ -696,7 +542,7 @@ class AnalyticsSync {
 
   /// La app usa Firestore; los tests inyectan el falso en memoria.
   static AnalyticsRepository get _repository =>
-      _repositoryOverride ?? FirestoreAnalyticsRepository();
+      _repositoryOverride ?? PocketBaseAnalyticsRepository();
 
   /// Repositorio que usan los servicios online de la 7.0 (duelos,
   /// torneos, amigos, grupos, reportes, avisos, tienda, contenido).

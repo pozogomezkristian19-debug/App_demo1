@@ -1134,7 +1134,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('olvidó la contraseña: correo -> enlace de Firebase',
+    testWidgets('olvidó la contraseña: correo -> código -> contraseña nueva',
         (tester) async {
       var finished = false;
       await tester.pumpWidget(
@@ -1151,15 +1151,28 @@ void main() {
       await enterHint(tester, tr('obEmailFieldHint'), 'jorge@example.com');
       await tester.tap(find.text(tr('obContinue').toUpperCase()));
       await tester.pumpAndSettle();
-      // Confirmación del enlace + el falso registró el envío.
+      // Se mandó el código (servidor propio) y sale el paso 2.
+      expect(find.text(tr('obNewPasswordTitle')), findsOneWidget);
       expect(find.text(tr('obResetLinkSent')), findsOneWidget);
       expect(find.text('jorge@example.com'), findsOneWidget);
-      expect(fakeAuth.resetEmailsSent, contains('jorge@example.com'));
+      // Código malo: avisa y no cambia nada.
+      await enterHint(tester, tr('obResetCodeHint'), '000000');
+      await enterHint(tester, tr('obPasswordHint'), 'Nueva#2026');
+      await tester.ensureVisible(find.text(tr('obResetChange').toUpperCase()));
+      await tester.tap(find.text(tr('obResetChange').toUpperCase()));
+      await tester.pumpAndSettle();
+      expect(find.text(tr('obResetWrongCode')), findsOneWidget);
+      // Código bueno: contraseña cambiada.
+      await enterHint(tester, tr('obResetCodeHint'), FakeOtpTransport.kFakeCode);
+      await tester.ensureVisible(find.text(tr('obResetChange').toUpperCase()));
+      await tester.tap(find.text(tr('obResetChange').toUpperCase()));
+      await tester.pumpAndSettle();
+      expect(find.text(tr('obResetDone')), findsOneWidget);
       await tester.tap(find.text(tr('obContinue').toUpperCase()));
       await tester.pumpAndSettle();
       // Vuelve al inicio de sesión con el mensaje de éxito.
       expect(find.text(tr('obSignInTitle')), findsOneWidget);
-      expect(find.text(tr('obResetLinkSent')), findsOneWidget);
+      expect(find.text(tr('obResetDone')), findsOneWidget);
       expect(finished, isFalse);
       expect(tester.takeException(), isNull);
     });

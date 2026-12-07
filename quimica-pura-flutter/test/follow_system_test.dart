@@ -7,7 +7,6 @@
 // (sin Firestore real ni cuentas reales): lo online de verdad
 // (red, Firestore, latencias, reglas) NO queda probado aquí.
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quimica_pura/services/analytics_sync.dart';
 import 'package:quimica_pura/services/auth_service.dart';
@@ -287,7 +286,7 @@ void main() {
       UserPrefs.userName = '';
     });
 
-    test('reportar: el doc lleva createdAt Timestamp + type user',
+    test('reportar: el doc lleva createdAt ms + type user',
         () async {
       expect(await SocialService.reportUser('dev-laura', 'spam'), isTrue);
       expect(repo.userReports.length, 1);
@@ -298,7 +297,7 @@ void main() {
       expect(doc['questionId'], '');
       expect(doc['note'], 'spam');
       expect(doc['status'], 'open');
-      expect(doc['createdAt'], isA<Timestamp>());
+      expect(doc['createdAt'], isA<int>());
       expect(doc['createdAtMs'], isA<int>());
       // A mí mismo no se puede.
       expect(await SocialService.reportUser('dev-kristian', 'x'), isFalse);
@@ -611,7 +610,7 @@ void main() {
       expect(await SocialService.publicProfile('uid-nadie'), isNull);
     });
 
-    test('reportar usuario crea el doc con createdAt Timestamp',
+    test('reportar usuario crea el doc con createdAt ms',
         () async {
       expect(await SocialService.reportUser('uid-laura', 'acoso'), isTrue);
       final docs = fake.docs['reports']?.values.toList() ?? [];
@@ -624,7 +623,7 @@ void main() {
       expect(doc['note'], 'acoso');
       expect(doc['uid'], 'uid-me');
       expect(doc['status'], 'open');
-      expect(doc['createdAt'], isA<Timestamp>());
+      expect(doc['createdAt'], isA<int>());
       expect(doc['createdAtMs'], isA<int>());
       // También directo en ReportsService.
       expect(

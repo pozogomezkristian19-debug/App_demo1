@@ -21,7 +21,6 @@
 // reviewClear NO es derivable (la lista de errores es solo local
 // por diseño): NUNCA aparece en achievementsWon.
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/topics.dart';
 import 'progress.dart';
@@ -35,7 +34,6 @@ int _asInt(Object? v) => (v as num?)?.toInt() ?? 0;
 /// Milisegundos desde epoch: INT en ms, Timestamp, o 0 si no hay.
 int _asMs(Object? v) {
   if (v is num) return v.toInt();
-  if (v is Timestamp) return v.millisecondsSinceEpoch;
   return 0;
 }
 

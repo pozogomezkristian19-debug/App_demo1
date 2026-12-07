@@ -43,7 +43,6 @@
 
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -319,7 +318,6 @@ class TrialService {
   /// DateTime, ISO). null si no se entiende.
   static DateTime? _parseStart(Object? v) {
     if (v == null) return null;
-    if (v is Timestamp) return v.toDate().toUtc();
     if (v is DateTime) return v.toUtc();
     if (v is num) {
       return DateTime.fromMillisecondsSinceEpoch(v.toInt(), isUtc: true);

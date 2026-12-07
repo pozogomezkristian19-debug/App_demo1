@@ -19,7 +19,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -1815,7 +1814,7 @@ class InMemorySocialRepository implements SocialRepository {
       'username':
           UserPrefs.userName.isNotEmpty ? UserPrefs.userName : 'kristian',
       'status': 'open',
-      'createdAt': Timestamp.now(),
+      'createdAt': DateTime.now().millisecondsSinceEpoch,
       'createdAtMs': now,
     });
     return _checkOnline();

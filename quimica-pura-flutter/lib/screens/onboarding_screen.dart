@@ -3517,7 +3517,7 @@ class _SignInPageState extends State<_SignInPage> {
         onBack: () => setState(() => _forgot = false),
         onDone: () => setState(() {
           _forgot = false;
-          _resetDone = tr('obResetLinkSent');
+          _resetDone = tr('obResetDone');
         }),
       );
     }
@@ -3751,16 +3751,47 @@ class _ForgotPasswordFlow extends StatefulWidget {
 class _ForgotPasswordFlowState extends State<_ForgotPasswordFlow> {
   var _step = 0;
   final _emailController = TextEditingController();
+  final _codeController = TextEditingController();
+  final _passwordController = TextEditingController();
   var _busy = false;
+  var _obscure = true;
+  var _changed = false;
   String? _error;
 
   @override
   void dispose() {
     _emailController.dispose();
+    _codeController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   String get _email => _emailController.text.trim();
+
+  bool get _canChange =>
+      RegExp(r'^\d{6}$').hasMatch(_codeController.text.trim()) &&
+      isStrongPassword(_passwordController.text) &&
+      !_busy;
+
+  /// Servidor propio (2026-12-04): el código de 6 cifras llega al
+  /// correo y aquí mismo se pone la contraseña nueva.
+  Future<void> _change() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final ok = await OtpService.resetPassword(
+        _email, _codeController.text.trim(), _passwordController.text);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (ok) {
+        _changed = true;
+      } else {
+        _error = tr('obResetWrongCode');
+      }
+    });
+  }
 
   bool _validEmail(String value) {
     final v = value.trim();
@@ -3768,9 +3799,9 @@ class _ForgotPasswordFlowState extends State<_ForgotPasswordFlow> {
     return at > 0 && v.indexOf('.', at) > at + 1 && !v.contains(' ');
   }
 
-  /// Manda el enlace de Firebase para cambiar la contraseña (gratis,
-  /// sin código OTP). Si sale bien, pasa a la pantalla de
-  /// confirmación; si no, enseña el error y se queda en el correo.
+  /// Manda el CÓDIGO de 6 cifras para cambiar la contraseña
+  /// (servidor propio, 2026-12-04; antes era el enlace de Firebase).
+  /// Si sale bien, pasa al paso de código + contraseña nueva.
   /// Revisión 2026-11-17: una cuenta SOLO de Google no tiene
   /// contraseña que restablecer — pedir el enlace ahí deja al
   /// usuario esperando un correo que nunca llega. En ese caso se
@@ -3789,7 +3820,7 @@ class _ForgotPasswordFlowState extends State<_ForgotPasswordFlow> {
       });
       return;
     }
-    final ok = await AuthService.sendPasswordResetEmail(_email);
+    final ok = await OtpService.requestCode(_email, OtpPurpose.reset);
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok) {
@@ -3880,6 +3911,69 @@ class _ForgotPasswordFlowState extends State<_ForgotPasswordFlow> {
                     onPressed: _validEmail(_email) && !_busy ? _sendLink : null,
                     fontSize: 17,
                   ),
+                ] else if (!_changed) ...[
+                  Text(
+                    tr('obNewPasswordTitle'),
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: ink,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    tr('obResetLinkSent'),
+                    style: TextStyle(fontSize: 16, height: 1.4, color: sub),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _email,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: ink,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  QuemiaField(
+                    controller: _codeController,
+                    hint: tr('obResetCodeHint'),
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  QuemiaField(
+                    controller: _passwordController,
+                    hint: tr('obPasswordHint'),
+                    obscureText: _obscure,
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) {
+                      if (_canChange) _change();
+                    },
+                    suffixIcon: IconButton(
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                      icon: LucideIcon(
+                        _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
+                        size: 22,
+                      ),
+                      color: sub,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  PasswordRules(password: _passwordController.text),
+                  const SizedBox(height: 16),
+                  DuoButton.primary(
+                    label: tr('obResetChange').toUpperCase(),
+                    onPressed: _canChange ? _change : null,
+                    fontSize: 17,
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: _busy ? null : _sendLink,
+                    child: Text(tr('obOtpResend')),
+                  ),
                 ] else ...[
                   Center(
                     child: Container(
@@ -3890,7 +3984,7 @@ class _ForgotPasswordFlowState extends State<_ForgotPasswordFlow> {
                         shape: BoxShape.circle,
                       ),
                       child: LucideIcon(
-                        LucideIcons.mail,
+                        LucideIcons.check,
                         size: 36,
                         color: AppAccent.primary,
                       ),
@@ -3898,23 +3992,13 @@ class _ForgotPasswordFlowState extends State<_ForgotPasswordFlow> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    tr('obResetLinkSent'),
+                    tr('obResetDone'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: ink,
                       height: 1.3,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _email,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: ink,
                     ),
                   ),
                   const SizedBox(height: 24),

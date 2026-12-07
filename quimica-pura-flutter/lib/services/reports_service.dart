@@ -17,7 +17,6 @@
 // reintenta solo (retryPendingReports, al abrir la app y al volver
 // a primer plano). Un reporte duplicado por reintento es inofensivo
 // (el creador ve dos avisos iguales de la misma pregunta).
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'analytics_sync.dart';
 import 'auth_service.dart';
@@ -62,7 +61,7 @@ class ReportsService {
       // en silencio aunque la app dijera «Gracias por avisar».
       'authorUid': _me,
       'status': 'pendiente',
-      'createdAt': Timestamp.now(),
+      'createdAt': DateTime.now().millisecondsSinceEpoch,
     };
     final id = await OnlineCommon.call(() => _repo.createDoc('reports', data));
     if (id != null) return true;
@@ -109,7 +108,7 @@ class ReportsService {
       'uid': _me,
       'username': _myName,
       'status': 'open',
-      'createdAt': Timestamp.now(),
+      'createdAt': DateTime.now().millisecondsSinceEpoch,
       'createdAtMs': now,
     };
     final id = await OnlineCommon.call(() => _repo.createDoc('reports', data));
@@ -133,7 +132,7 @@ class ReportsService {
     var done = 0;
     for (var i = items.length - 1; i >= 0; i--) {
       final item = Map<String, dynamic>.from(items[i])
-        ..['createdAt'] = Timestamp.now();
+        ..['createdAt'] = DateTime.now().millisecondsSinceEpoch;
       final id = await OnlineCommon.call(
           () => _repo.createDoc('reports', item));
       if (id != null) {
@@ -156,7 +155,7 @@ class ReportsService {
       // aseguran los campos que la regla exige (los encolados de
       // antes del arreglo no los traían).
       final item = Map<String, dynamic>.from(items[i])
-        ..['createdAt'] = Timestamp.now()
+        ..['createdAt'] = DateTime.now().millisecondsSinceEpoch
         ..['authorUid'] = _me
         ..['status'] = 'pendiente';
       final id = await OnlineCommon.call(

@@ -60,7 +60,7 @@ export 'app_version.dart';
 
 /// version.json en la web de Quemia (Firebase Hosting), ya no en GitHub.
 const String kUpdateCheckUrl =
-    'https://quemia-8410a.web.app/version.json';
+    'https://quemia.uniqagency.org/version.json';
 
 /// Claves guardadas en el teléfono (SharedPreferences).
 const String kUpdateDismissedKey = 'melli_update_dismissed_version';

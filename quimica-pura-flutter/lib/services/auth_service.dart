@@ -56,6 +56,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'email_index.dart';
+import 'pb_backend.dart';
 
 /// Datos mínimos del usuario actual (anónimo y/o con Google).
 class AuthUserInfo {
@@ -717,6 +718,153 @@ class FirebaseAuthProvider implements AuthProvider {
   }
 }
 
+/// Proveedor real desde 2026-12-04 (servidor propio): Google y la
+/// sesión anónima siguen en Firebase Auth; los DATOS viven en
+/// quemia.uniqagency.org (PocketBase). Tras cada inicio con Firebase,
+/// el idToken se cambia por la sesión del servidor propio con el MISMO
+/// uid (puente /svc/firebase.php). Las cuentas por correo viven solo
+/// en el servidor propio (registro con código, entrar y recuperar la
+/// contraseña sin Firebase; las cuentas por correo viejas de Firebase
+/// pasan solas al servidor la primera vez que entran).
+class ServerAuthProvider implements AuthProvider {
+  final FirebaseAuthProvider _fb = FirebaseAuthProvider();
+
+  static String? _lastEmailError;
+
+  @override
+  String? get lastEmailError => _lastEmailError;
+
+  @override
+  String? get lastGoogleError => _fb.lastGoogleError;
+
+  /// Pide la sesión del servidor para el usuario de Firebase actual
+  /// (si no la hay ya para ese uid). Silencio si no hay red: se
+  /// reintenta en la próxima apertura.
+  static Future<bool> bridgeFirebase({bool force = false}) async {
+    try {
+      final u = FirebaseAuth.instance.currentUser;
+      if (u == null) return false;
+      final s = PbBackend.session;
+      if (!force && s != null && !s.viaEmail && s.uid == u.uid) return true;
+      final t = await u.getIdToken(force).timeout(const Duration(seconds: 15));
+      if (t == null || t.isEmpty) return false;
+      final r = await PbBackend.signInWithFirebaseToken(t);
+      return r.ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static String _mapError(String? e) => switch (e) {
+        'wrong_credentials' => 'firebase_auth:invalid-credential',
+        'email_in_use' => 'firebase_auth:email-already-in-use',
+        'bad_request' => 'firebase_auth:invalid-email',
+        'too_many_requests' => 'firebase_auth:too-many-requests',
+        'network' => 'email:timeout_signin',
+        null => 'email:unknown',
+        _ => 'email:$e',
+      };
+
+  @override
+  Future<String?> ensureAnonymous() async {
+    final s = PbBackend.session;
+    if (s != null && s.viaEmail) {
+      unawaited(PbBackend.refreshIfOld());
+      return s.uid;
+    }
+    final uid = await _fb.ensureAnonymous();
+    if (uid != null) {
+      await bridgeFirebase();
+      unawaited(PbBackend.refreshIfOld());
+    }
+    return uid;
+  }
+
+  Future<bool> _afterGoogle(bool ok) async {
+    if (!ok) return false;
+    final s = PbBackend.session;
+    if (s != null && s.viaEmail) await PbBackend.clear();
+    await bridgeFirebase(force: true);
+    return true;
+  }
+
+  @override
+  Future<bool> linkWithGoogle() async => _afterGoogle(await _fb.linkWithGoogle());
+
+  @override
+  Future<bool> signInWithGoogle() async =>
+      _afterGoogle(await _fb.signInWithGoogle());
+
+  @override
+  Future<bool> linkWithEmail(String email, String password) async {
+    final key = email.trim().toLowerCase();
+    final v = PbBackend.verifiedCodes[key];
+    PbResult r;
+    if (v != null && v.$2 == 'register') {
+      r = await PbBackend.register(email, password, v.$1);
+      if (r.ok) PbBackend.verifiedCodes.remove(key);
+      if (!r.ok && r.error == 'email_in_use') {
+        r = await PbBackend.signInWithEmail(email, password);
+      }
+    } else {
+      r = await PbBackend.signInWithEmail(email, password);
+    }
+    _lastEmailError = r.ok ? null : _mapError(r.error);
+    return r.ok;
+  }
+
+  @override
+  Future<bool> linkPassword(String email, String password) async {
+    final key = email.trim().toLowerCase();
+    final v = PbBackend.verifiedCodes[key];
+    if (v == null) {
+      _lastEmailError = 'email:no-code';
+      return false;
+    }
+    await bridgeFirebase();
+    final r = await PbBackend.setPassword(email, password, v.$1);
+    if (r.ok) PbBackend.verifiedCodes.remove(key);
+    _lastEmailError = r.ok ? null : _mapError(r.error);
+    return r.ok;
+  }
+
+  @override
+  Future<bool> signInWithEmail(String email, String password) async {
+    final r = await PbBackend.signInWithEmail(email, password);
+    _lastEmailError = r.ok ? null : _mapError(r.error);
+    return r.ok;
+  }
+
+  /// Manda el CÓDIGO para cambiar la contraseña; se cambia en
+  /// quemia.uniqagency.org/recuperar (la app lo dice al mandarlo).
+  @override
+  Future<bool> sendPasswordResetEmail(String email) async {
+    final r = await PbBackend.sendCode(email, 'reset');
+    _lastEmailError = r.ok ? null : _mapError(r.error);
+    return r.ok;
+  }
+
+  @override
+  Future<bool> unlinkGoogle() => _fb.unlinkGoogle();
+
+  @override
+  Future<void> signOut() async {
+    await PbBackend.clear();
+    await _fb.signOut();
+  }
+
+  @override
+  AuthUserInfo? get currentUser {
+    final s = PbBackend.session;
+    if (s != null && s.viaEmail) {
+      return AuthUserInfo(uid: s.uid, email: s.email, emailLinked: true);
+    }
+    final u = _fb.currentUser;
+    if (u == null) return null;
+    return u;
+  }
+}
+
 /// Falso en memoria para los tests.
 class FakeAuthProvider implements AuthProvider {
   /// Uid de la sesión actual (null = sin sesión). Se puede fijar a
@@ -966,7 +1114,7 @@ class AuthService {
   static AuthProvider? _providerOverride;
 
   static AuthProvider get _provider =>
-      _providerOverride ?? FirebaseAuthProvider();
+      _providerOverride ?? ServerAuthProvider();
 
   /// Sesión anónima automática al abrir la app (o la que ya haya).
   /// null si falla (sin internet): la app sigue 100% offline. Con

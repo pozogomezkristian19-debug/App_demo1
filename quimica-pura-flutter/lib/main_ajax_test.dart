@@ -5,13 +5,13 @@
 // (no el interruptor) y esta página debe actualizarse sola.
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'firebase_options.dart';
+import 'services/analytics_sync.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,7 +47,7 @@ class AjaxTestPage extends StatefulWidget {
 }
 
 class _AjaxTestPageState extends State<AjaxTestPage> {
-  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _sub;
+  StreamSubscription<Map<String, dynamic>?>? _sub;
   Timer? _clock;
   String _mode = '…';
   String _message = '…';
@@ -66,13 +66,11 @@ class _AjaxTestPageState extends State<AjaxTestPage> {
       if (!mounted) return;
       setState(() => _now = _hhmmss(DateTime.now()));
     });
-    _sub = FirebaseFirestore.instance
-        .collection('settings')
-        .doc('app')
-        .snapshots()
+    _sub = AnalyticsSync.repository
+        .watchDoc('settings', 'app')
         .listen((snap) {
       if (!mounted) return;
-      final data = snap.data() ?? {};
+      final data = snap ?? <String, dynamic>{};
       setState(() {
         _mode = data['maintenanceMode'] == true ? 'ON' : 'OFF';
         _message = (data['maintenanceMessage'] ?? '').toString();

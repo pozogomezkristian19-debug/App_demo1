@@ -22,10 +22,10 @@
 
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import 'analytics_sync.dart';
+import 'pb_repository.dart';
 import 'auth_service.dart';
 import 'premium.dart';
 import 'remote_tuning.dart';
@@ -80,7 +80,6 @@ class PaymentRequest {
   /// formas (Timestamp de Firestore, DateTime, ms, ISO).
   static DateTime? _parseDate(Object? v) {
     if (v == null) return null;
-    if (v is Timestamp) return v.toDate();
     if (v is DateTime) return v;
     if (v is num) return DateTime.fromMillisecondsSinceEpoch(v.toInt());
     if (v is String) return DateTime.tryParse(v);
@@ -414,10 +413,10 @@ class PremiumService {
       } on TimeoutException {
         // Conexión lenta: se reintenta una vez.
         failure = 'timeout';
-      } on FirebaseException catch (e) {
+      } on PbHttpException catch (e) {
         // Sin permiso no se reintenta: volver a intentarlo no
         // cambia nada.
-        if (e.code == 'permission-denied') {
+        if (e.status == 400 || e.status == 403 || e.status == 404) {
           lastSubmitError = 'denied';
           return false;
         }

@@ -23,12 +23,12 @@
 // identidad); sin internet, lista vacía / false, nunca un error.
 import 'dart:math';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/topics.dart';
 import 'analytics_sync.dart';
 import 'auth_service.dart';
 import 'online_common.dart';
+import 'pb_backend.dart';
 import 'progress.dart';
 import 'social_service.dart';
 import 'user_prefs.dart';
@@ -38,7 +38,6 @@ import 'user_prefs.dart';
 /// documentos, pero se tolera Timestamp o ausencia.)
 int? _toMs(Object? v) {
   if (v is num) return v.toInt();
-  if (v is Timestamp) return v.millisecondsSinceEpoch;
   return null;
 }
 
@@ -532,7 +531,11 @@ class FriendsGroupsService {
     // solicitud 'aceptada' (ver myFriends), así que el otro me ve
     // como amigo en cuanto lea.
     await OnlineCommon.write(
-        () => _repo.addToArray('users', req.senderUid, 'friends', _me));
+        () async {
+          if (!await PbBackend.mirrorFriend(requestId)) {
+            throw StateError('mirror');
+          }
+        });
     return accepted && mine;
   }
 
