@@ -12,7 +12,11 @@
 //     'easy'/'medium'/'hard'), puntos al acertar (local: 3/5/8).
 //   'pointsWrong': igual, puntos al fallar (negativos; local: -5/-8/-12).
 //   'supportWhatsAppNumber': String, número de WhatsApp de soporte
-//     que se muestra en Soporte (local: '+5356519431').
+//     (local: vacío; desde 1.0.6 la app NO enseña ningún teléfono:
+//     el soporte es por correo, ver support_contact.dart).
+//   'paymentsEnabled': bool, pagos de Premium y de puntos por
+//     Transfermóvil (local: false, en pausa desde 1.0.6 porque no
+//     hay tarjeta; true en el servidor los vuelve a encender).
 //   'showWhatsAppInSupport': bool, mostrar el botón de WhatsApp en
 //     Soporte (local: false, apagado).
 //   'maintenanceMode': bool, la app muestra la pantalla de
@@ -48,9 +52,22 @@ class RemoteTuning {
   /// Duolingo web usa 5, aquí 10 corazones, −1 por fallo en un nivel).
   static int maxLives = 10;
 
-  /// Número de WhatsApp de soporte (el que usa B para la ventanita
-  /// y la fila de Acerca de). Local: +5356519431.
-  static String supportWhatsAppNumber = '+5356519431';
+  /// Número de WhatsApp de soporte. Local: vacío. Desde 1.0.6 no se
+  /// enseña en ningún sitio (soporte por correo).
+  static String supportWhatsAppNumber = '';
+
+  /// Pagos por Transfermóvil (Premium y puntos). Local: APAGADOS
+  /// (Kristian 2026-12-18: «desactiva el pago porque no tenemos
+  /// tarjeta»). Con 'paymentsEnabled': true en settings/app vuelven
+  /// sin compilar; mientras tanto el paywall y Comprar puntos
+  /// enseñan el aviso de pagos en pausa.
+  static bool paymentsEnabled = false;
+
+  /// Pago visible de verdad: interruptor encendido Y tarjeta puesta.
+  /// Sin tarjeta se comporta como «pagos en pausa» (nunca se enseña
+  /// un pago a medias ni datos de ejemplo).
+  static bool get paymentsOpen =>
+      paymentsEnabled && transfermovilCard.trim().isNotEmpty;
 
   /// Mostrar el botón de WhatsApp en Soporte. Local: apagado.
   static bool showWhatsAppInSupport = false;
@@ -137,6 +154,8 @@ class RemoteTuning {
         final v = supportNumber.trim();
         if (v.isNotEmpty) supportWhatsAppNumber = v;
       }
+      final payments = settings['paymentsEnabled'];
+      if (payments is bool) paymentsEnabled = payments;
       final showWhatsApp = settings['showWhatsAppInSupport'];
       if (showWhatsApp is bool) showWhatsAppInSupport = showWhatsApp;
       final maintenance = settings['maintenanceMode'];
@@ -189,7 +208,8 @@ class RemoteTuning {
     wrongPoints = <int>[-5, -8, -12];
     passRequired = 4;
     maxLives = 10;
-    supportWhatsAppNumber = '+5356519431';
+    supportWhatsAppNumber = '';
+    paymentsEnabled = false;
     showWhatsAppInSupport = false;
     maintenanceMode = false;
     maintenanceMessage = 'Quemia está en mantenimiento. Vuelve pronto.';

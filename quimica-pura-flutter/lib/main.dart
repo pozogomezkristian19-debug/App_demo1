@@ -50,6 +50,8 @@ import 'screens/topic_detail_screen.dart';
 import 'screens/tournaments_screen.dart';
 import 'screens/trial_ended_screen.dart';
 import 'data/i18n/content_i18n.dart';
+import 'services/support_contact.dart';
+import 'widgets/payments_paused_card.dart';
 import 'services/favorites.dart';
 import 'services/home_widget_service.dart';
 import 'services/localization.dart';
@@ -1779,33 +1781,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Teléfono para mostrar: +5356519431 (o '+53 5 9999999' con
-  /// espacios) → +53 56519431, como antes; otros formatos, tal cual.
-  String _formatSupportPhone(String raw) {
-    final digits = raw.replaceAll(RegExp(r'[\s-]'), '');
-    final m = RegExp(r'^\+53(\d{8})$').firstMatch(digits);
-    return m == null ? raw.trim() : '+53 ${m.group(1)}';
-  }
-
-  /// Hoja "Acerca de Melli-Qui" con el número de soporte. El teléfono
-  /// es el número REMOTO (por defecto +5356519431), que el creador
-  /// cambia desde la app de Administrador (ajustes remotos,
-  /// 'supportNumber'); no es un número fijo en el código. El Soporte
-  /// (mensajería) se eliminó en la 7.7: en Acerca de solo queda el
-  /// número para contactar.
+  /// Hoja "Acerca de" (1.0.6, Kristian 2026-12-18: «quita el
+  /// teléfono, ponle soporte.quemia@gmail.com como forma de
+  /// soporte»). Ya NO enseña ningún teléfono, ni siquiera el
+  /// 'supportNumber' remoto que el servidor todavía manda: solo el
+  /// correo de soporte, con un toque para escribir y un botón para
+  /// copiarlo.
   Future<void> _showAbout(BuildContext context) async {
-    var number = '+5356519431';
-    try {
-      final remote = await AnalyticsSync.fetchRemoteSettings();
-      final remoteNumber = remote['supportNumber'];
-      if (remoteNumber is String && remoteNumber.trim().isNotEmpty) {
-        number = remoteNumber.trim();
-      }
-    } catch (_) {
-      // Sin red: sigue el número por defecto.
-    }
-    if (!context.mounted) return;
-    final display = _formatSupportPhone(number);
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => Padding(
@@ -1837,24 +1819,32 @@ class _HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(fontSize: 16, height: 1.5),
             ),
             const SizedBox(height: 16),
-            Text('${tr('creatorWord')}: CraigKamer',
+            Text('${tr('creatorWord')}: Uniq',
                 style: const TextStyle(fontSize: 16)),
-            Text('${tr('phoneWord')}: $display',
-                style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
+            Text(tr('emailWord'),
+                style: const TextStyle(
+                    fontSize: 14, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            const SupportEmailRow(),
+            const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: number));
-                  if (!context.mounted) return;
                   Navigator.of(sheetContext).pop();
+                  final ok = await openSupportEmail();
+                  if (ok || !context.mounted) return;
+                  // Sin app de correo: se copia para pegarlo donde sea.
+                  await Clipboard.setData(
+                      const ClipboardData(text: kSupportEmail));
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(tr('phoneCopied'))),
+                    SnackBar(content: Text(tr('emailCopied'))),
                   );
                 },
-                icon: const LucideIcon(LucideIcons.copy),
-                label: Text(tr('copyPhone')),
+                icon: const LucideIcon(LucideIcons.mail),
+                label: Text(tr('writeEmail')),
               ),
             ),
           ],
@@ -2207,7 +2197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             // degradado ni radios inferiores — fondo blanco
                             // (superficie oscura en oscuro). Se quedan el
                             // logo del anillo (56), "Quemia" 28 pt w800 y
-                            // el subtítulo (alcance 10: sin gemelas aquí).
+                            // el subtítulo (alcance 10: sin mascota aquí).
                             Container(
                               width: double.infinity,
                               color: scheme.surface,
@@ -2219,7 +2209,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   // Alcance 10 (7.1): el logo del
                                   // ANILLO (el icono actual de la
                                   // app, teal sobre blanco), no la
-                                  // pastilla marrón de las gemelas.
+                                  // pastilla marrón de la mascota.
                                   // Cuadrado 56x56 con radio 14.
                                   // (Kristian, 2026-11-13, menú
                                   // oscuro: el icono con fondo

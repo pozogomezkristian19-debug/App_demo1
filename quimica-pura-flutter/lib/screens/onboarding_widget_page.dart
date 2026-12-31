@@ -11,7 +11,7 @@
 // Android 8+); si el sistema no lo muestra o el usuario lo cierra,
 // se avanza igual — el widget se puede poner luego.
 //
-// La miniatura es el widget de verdad en pequeño: cara de Brenda,
+// La miniatura es el widget de verdad en pequeño: cara de Nucle,
 // llama + racha, tip del día, meta del día con su barra y estado,
 // corazón + vidas sobre 10 y rayo + puntos, con los datos del
 // usuario. La tarjeta sigue el tema de la app: blanca en claro y
@@ -132,7 +132,7 @@ class _OnboardingWidgetPageState extends State<OnboardingWidgetPage> {
   }
 }
 
-/// Miniatura del widget mejorado (v3): cara de Brenda, llama +
+/// Miniatura del widget mejorado (v3): cara de Nucle, llama +
 /// racha, tip del día, meta del día con su barra y estado, corazón
 /// + vidas sobre 10 y rayo + puntos. Datos en vivo del usuario; la
 /// tarjeta sigue el tema de la app — blanca en claro, oscura
@@ -189,7 +189,7 @@ class _WidgetMiniPreview extends StatelessWidget {
             children: [
               const CircleAvatar(
                 radius: 20,
-                backgroundImage: AssetImage('assets/brenda.png'),
+                backgroundImage: AssetImage('assets/nucle_notif.png'),
                 backgroundColor: Colors.transparent,
               ),
               const SizedBox(width: 10),

@@ -31,6 +31,7 @@ import '../services/social_service.dart';
 import '../widgets/lucide_icons.dart';
 import '../widgets/social_avatar.dart';
 import '../widgets/online_gate.dart';
+import '../widgets/mascot_avatars.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({
@@ -141,8 +142,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   /// Vacío de verdad (con internet): la mascota + la frase, con
   /// pull-to-refresh para reintentar. No hay asset de mascota
-  /// durmiendo declarado en pubspec, así que la mascota es Brenda
-  /// (assets/brenda.png, ya declarado). La mascota y la frase van
+  /// durmiendo, así que sale Nucle pensando
+  /// (pose «piensa»). La mascota y la frase van
   /// centradas en la pantalla (regla 10), no pegadas arriba con
   /// medio pantalla en blanco debajo.
   Widget _emptyState() {
@@ -159,12 +160,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(
-                      'assets/brenda.png',
-                      width: 120,
-                      height: 120,
-                      fit: BoxFit.contain,
-                    ),
+                    const NucleImage(size: 140, mood: MascotMood.think),
                     const SizedBox(height: 16),
                     Text(
                       tr('lbEmpty'),

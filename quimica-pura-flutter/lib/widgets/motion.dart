@@ -8,7 +8,7 @@
 // NOTA (Kristian 2026-11-16, "quítale la mascota"): el sistema
 // de animación de la mascota (MascotStateMachine / MascotMotion:
 // respiración, parpadeo, salto con estrellitas) se ELIMINÓ
-// entero — las mellizas quedan como imágenes estáticas. Lo que
+// entero — la mascota queda como imágenes estáticas. Lo que
 // queda aquí es motion genérico: contadores, pops, entradas
 // escalonadas y el pulso del botón SEGUIR.
 
@@ -53,7 +53,7 @@ abstract final class AppMotion {
 /// sistema (prefers-reduced-motion en web → disableAnimations).
 /// accessibleNavigation NO es una preferencia de movimiento: es
 /// navegación asistida (lector de pantalla) y no debe apagar las
-/// animaciones — con ella activa el baile de las mellizas no
+/// animaciones — con ella activa el baile de la mascota no
 /// arrancaba nunca en el navegador de verificación.
 bool reducedMotion(BuildContext context) =>
     MediaQuery.of(context).disableAnimations;

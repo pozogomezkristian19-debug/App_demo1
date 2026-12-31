@@ -24,7 +24,7 @@ import java.io.File
  *
  * Cómo funciona:
  * - El aviso es una vista personalizada IGUAL que la de Duolingo
- *   (res/layout/live_countdown_notification.xml): la melliza a la
+ *   (res/layout/live_countdown_notification.xml): la mascota a la
  *   izquierda, el título a la derecha y la cuenta atrás en ROJO
  *   debajo del título. El Chronometer va bajando solo, segundo a
  *   segundo, sin que la app tenga que re-publicar nada.
@@ -222,7 +222,7 @@ object LiveCountdown {
                 if (!file.exists()) {
                     null
                 } else {
-                    // El PNG de la melliza es 1600x1600: sin
+                    // El PNG de la mascota puede ser grande: sin
                     // achicarlo, el Bitmap por Binder es demasiado
                     // grande y el aviso no se publica.
                     val bounds = BitmapFactory.Options().apply {

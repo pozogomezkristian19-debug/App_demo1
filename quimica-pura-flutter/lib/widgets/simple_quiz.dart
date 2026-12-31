@@ -26,7 +26,7 @@ import '../services/progress.dart';
 import '../services/sound_service.dart';
 import '../screens/calculator_screen.dart';
 import 'numeric_answer_field.dart';
-import 'twin_avatars.dart';
+import 'mascot_avatars.dart';
 
 // El color principal ya no es un teal fijo: es el acento elegido
 // (AppAccent.primary / primaryDark). Ver duo_button.dart.
@@ -701,8 +701,8 @@ class _SimpleQuizRunnerState extends State<SimpleQuizRunner> {
             MascotBubble(
               companion: companionForTurn(_index),
               mood: (total > 0 && _score * 5 >= total * 3)
-                  ? TwinMood.happy
-                  : TwinMood.soft,
+                  ? MascotMood.celebrate
+                  : MascotMood.sad,
               text: tr(mascotLineKey(
                   companionForTurn(_index),
                   total > 0 && _score * 5 >= total * 3
@@ -817,8 +817,8 @@ class _SimpleQuizRunnerState extends State<SimpleQuizRunner> {
                 MascotBubble(
                   companion: companionForTurn(_index),
                   mood: _selected == null
-                      ? TwinMood.happy
-                      : (wasCorrect ? TwinMood.happy : TwinMood.soft),
+                      ? MascotMood.happy
+                      : (wasCorrect ? MascotMood.celebrate : MascotMood.sad),
                   text: tr(_selected == null
                       ? mascotLineKey(
                           companionForTurn(_index), MascotLine.ask, _index)

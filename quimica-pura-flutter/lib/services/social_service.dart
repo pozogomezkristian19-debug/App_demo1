@@ -596,7 +596,7 @@ abstract class SocialRepository {
   /// SOLO por nombre de usuario (el correo NO se busca: lo quitó
   /// él 2026-11-15). Nombre de usuario exacto → solo ese usuario;
   /// nombre normal/parcial ('bre') → todos los nombres
-  /// relacionados (Brenda, bren...). Cada resultado muestra el
+  /// relacionados (Nucle, nuc...). Cada resultado muestra el
   /// nombre de usuario real, para verificar que es la cuenta
   /// correcta antes de invitar. Sin distinción de mayúsculas.
   /// Sin mí mismo, con límite de 10. Vacío sin internet o sin
@@ -2142,6 +2142,12 @@ class SocialService {
       _owned = prefs.getStringList(_kOwned)?.toSet() ?? <String>{};
       _equippedThemeId = prefs.getString(_kEquippedTheme);
       _equippedAvatarId = prefs.getString(_kEquippedAvatar);
+      // Avatares retirados en 1.0.6: quien los tuviera vuelve al
+      // neutro (o al de su género).
+      if (_retiredAvatarIds.contains(_equippedAvatarId)) {
+        _equippedAvatarId = null;
+        await prefs.remove(_kEquippedAvatar);
+      }
       _equippedBadgeId = prefs.getString(_kEquippedBadge);
       _equippedFrameId = prefs.getString(_kEquippedFrame);
       _equippedAnimationId = prefs.getString(_kEquippedAnimation);
@@ -2233,24 +2239,30 @@ class SocialService {
   /// Avatares GRATUITOS de la galería del editor (alcance 9,
   /// Quemia 7.1): no son artículos de la tienda, así que no están
   /// en kShopCatalog (la Tienda no cambia). La foto por defecto es
-  /// neutra; Brenda y Britany son las gemelas; Kristian es la cara
-  /// masculina. Se equipan con [equipItem] igual que los premium:
+  /// neutra; Nucle es la mascota de Quemia. Se equipan con [equipItem] igual que los premium:
   /// mismo campo [equippedAvatar] local y misma sincronización.
+  /// Ids de avatares gratuitos que ya no existen (1.0.6).
+  static const Set<String> _retiredAvatarIds = {
+    'avatar_brenda',
+    'avatar_britany',
+    'avatar_kristian',
+  };
+
   static const Map<String, String> freeAvatarAssets = {
     'avatar_default': 'assets/avatar_default.png',
-    'avatar_brenda': 'assets/brenda.png',
-    'avatar_britany': 'assets/britany.png',
-    'avatar_kristian': 'assets/kristian.png',
+    'avatar_nucle': 'assets/avatar_nucle.png',
+    // Gratis desde 1.0.6 (Kristian 2026-12-18).
+    'avatar_robot': 'assets/avatar_robot.png',
+    'avatar_mago': 'assets/avatar_mago.png',
+    'avatar_astronauta': 'assets/avatar_astronauta.png',
   };
 
   /// Avatar por defecto según el género del onboarding (alcance 9):
-  /// Femenino → cara femenina (Brenda), Masculino → cara masculina
-  /// (Kristian); sin género elegido → neutro.
-  static String defaultAvatarIdForGender(String gender) => switch (gender) {
-        'Femenino' => 'avatar_brenda',
-        'Masculino' => 'avatar_kristian',
-        _ => 'avatar_default',
-      };
+  /// siempre el neutro, sea cual sea el género (desde 1.0.6 no hay
+  /// cara masculina). (Los ids antiguos avatar_brenda/avatar_britany/
+  /// avatar_kristian ya no existen: quien los tuviera equipados cae al neutro, porque
+  /// [avatarAssetForId] devuelve null para un id desconocido.)
+  static String defaultAvatarIdForGender(String gender) => 'avatar_default';
 
   /// Foto del avatar que se muestra (alcance 9): la equipada si
   /// hay una, si no la de por defecto según el género. Nunca null:

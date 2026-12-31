@@ -11,16 +11,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../services/accent.dart';
 import '../services/analytics_sync.dart';
 import '../services/points_purchase_service.dart';
 import '../services/premium.dart';
 import '../services/premium_screenshot.dart';
+import '../widgets/transaction_number_field.dart';
 import '../services/remote_tuning.dart';
 import '../widgets/duo_button.dart';
+import '../widgets/transfer_pay_card.dart';
+import '../services/localization.dart';
 import '../widgets/lucide_icons.dart';
+import '../widgets/payments_paused_card.dart';
 
 class BuyPointsScreen extends StatefulWidget {
   const BuyPointsScreen({super.key});
@@ -36,6 +39,10 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
   PremiumScreenshot? _screenshot;
   bool _picking = false;
   bool _submitting = false;
+  final TextEditingController _trx = TextEditingController();
+
+  bool get _canSend =>
+      _screenshot != null && TransactionNumberField.isFilled(_trx);
 
   /// Ya se avisó de la acreditación (para subir el progreso una
   /// sola vez cuando Kristian aprueba).
@@ -44,6 +51,9 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
   @override
   void initState() {
     super.initState();
+    _trx.addListener(() {
+      if (mounted) setState(() {});
+    });
     PointsPurchaseService.latestRequestNotifier
         .addListener(_onRequestChanged);
     // Si ya había una solicitud (se salió y volvió), se lee su
@@ -54,6 +64,7 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
 
   @override
   void dispose() {
+    _trx.dispose();
     PointsPurchaseService.latestRequestNotifier
         .removeListener(_onRequestChanged);
     super.dispose();
@@ -72,13 +83,6 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
     if (mounted && _step == 2) setState(() {});
   }
 
-  Future<void> _copy(String value, String label) async {
-    await Clipboard.setData(ClipboardData(text: value));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label copiado')),
-    );
-  }
 
   Future<void> _pickScreenshot() async {
     if (_picking) return;
@@ -92,11 +96,12 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
   }
 
   Future<void> _submit() async {
-    if (_screenshot == null || _submitting) return;
+    if (!_canSend || _submitting) return;
     setState(() => _submitting = true);
     final ok = await PointsPurchaseService.instance.submitPointsRequest(
       pack: _selected,
       screenshotData: _screenshot!.dataUrl,
+      transactionNumber: _trx.text.trim(),
     );
     if (!mounted) return;
     setState(() => _submitting = false);
@@ -134,12 +139,13 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
     // paquetes en vez de salir de la pantalla (auditoría
     // 2026-11-17: el botón interno sí volvía, el del sistema no).
     return PopScope(
-      canPop: _step != 1,
+      canPop: _step != 1 || !RemoteTuning.paymentsOpen,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _step == 1) {
           setState(() {
             _step = 0;
             _screenshot = null;
+            _trx.clear();
           });
         }
       },
@@ -151,7 +157,10 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (_step == 0) ..._packsBody(scheme, isDark),
-              if (_step == 1) ..._payBody(scheme, isDark),
+              if (_step == 1)
+                ...(RemoteTuning.paymentsOpen
+                    ? _payBody(scheme, isDark)
+                    : _packsBody(scheme, isDark)),
               if (_step == 2)
                 ValueListenableBuilder<PointsRequest?>(
                   valueListenable:
@@ -178,14 +187,24 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
       ),
       const SizedBox(height: 4),
       Text(
-        'Los puntos se gastan en la Tienda: temas, avatares, insignias y marcos. Paga con Transfermóvil.',
+        RemoteTuning.paymentsOpen
+            ? 'Para la Tienda. Pagas por transferencia.'
+            : 'Para la Tienda. También los ganas jugando.',
         style: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w700,
           color: scheme.onSurface.withValues(alpha: 0.75),
         ),
       ),
+      // Pagos en pausa (1.0.6): mismo interruptor que Premium
+      // (misma tarjeta de Transfermóvil). Sin paquetes ni botón de
+      // comprar mientras esté apagado.
+      if (!RemoteTuning.paymentsOpen) ...[
+        const SizedBox(height: 16),
+        PaymentsPausedCard(message: tr('paymentsPausedPoints')),
+      ],
       const SizedBox(height: 12),
+      if (RemoteTuning.paymentsOpen)
       for (final pack in kPointsPacks) ...[
         _PackCard(
           pack: pack,
@@ -203,84 +222,44 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
   // ---- Paso 1: pago + captura (como el paywall de Premium) ----
 
   List<Widget> _payBody(ColorScheme scheme, bool isDark) {
-    final isExample = RemoteTuning.transfermovilIsExample;
-    final cardColor = isDark ? AppAccent.darkCard : Colors.white;
-    final borderColor =
-        isDark ? AppAccent.darkBorder : const Color(0xFFE5E5E5);
     return [
-      const Text(
-        'Paga con Transfermóvil',
-        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-      ),
-      const SizedBox(height: 4),
       Text(
-        'Paquete de ${formatCupPrice(_selected.points)} puntos · ${formatCupPrice(_selected.cup)} CUP',
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-      ),
-      const SizedBox(height: 8),
-      Card(
-        margin: EdgeInsets.zero,
-        elevation: 0,
-        color: cardColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: borderColor, width: 2),
+        'Paga por transferencia',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: scheme.onSurface,
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '1 · Haz la transferencia',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              _PayRow(
-                label: 'Monto',
-                value: '${formatCupPrice(_selected.cup)} CUP',
-                onCopy: () => _copy('${_selected.cup}', 'El monto'),
-              ),
-              _PayRow(
-                label: isExample
-                    ? 'Tarjeta destino (EJEMPLO)'
-                    : 'Tarjeta destino',
-                value: RemoteTuning.transfermovilCard,
-                onCopy: () => _copy(
-                    RemoteTuning.transfermovilCard, 'La tarjeta'),
-              ),
-              _PayRow(
-                label: 'Número de Transfermóvil',
-                value: RemoteTuning.transfermovilNumber,
-                onCopy: () => _copy(
-                    RemoteTuning.transfermovilNumber, 'El número'),
-              ),
-              Text(
-                'Titular: Quemia · Concepto: Puntos Quemia',
-                style: TextStyle(fontSize: 13, color: scheme.onSurface),
-              ),
-              if (isExample) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Los datos de arriba son un EJEMPLO. El número real lo configura el equipo de Quemia.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface.withValues(alpha: 0.75),
-                  ),
-                ),
-              ],
-            ],
-          ),
+      ),
+      const SizedBox(height: 2),
+      Text(
+        '${formatCupPrice(_selected.points)} puntos',
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurface.withValues(alpha: 0.6),
+        ),
+      ),
+      const SizedBox(height: 12),
+      TransferPayCard(
+        amountLabel: '${formatCupPrice(_selected.cup)} CUP',
+        amountCopy: '${_selected.cup}',
+        card: RemoteTuning.transfermovilCard,
+        details: RemoteTuning.paymentDetails,
+      ),
+      const SizedBox(height: 16),
+      TransactionNumberField(controller: _trx),
+      const SizedBox(height: 16),
+      Text(
+        'Sube la captura del pago',
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+          color: scheme.onSurface,
         ),
       ),
       const SizedBox(height: 8),
-      const Text(
-        '2 · Sube la captura del pago',
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-      ),
-      const SizedBox(height: 6),
-      if (_screenshot != null)
+      if (_screenshot != null) ...[
         ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: Image.memory(
@@ -290,26 +269,35 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
             fit: BoxFit.cover,
           ),
         ),
-      if (_screenshot != null) const SizedBox(height: 8),
-      DuoButton.secondary(
-        label: _picking
-            ? 'ELIGIENDO…'
-            : (_screenshot == null
-                ? 'ELEGIR CAPTURA'
-                : 'CAMBIAR CAPTURA'),
-        onPressed: _picking ? null : _pickScreenshot,
+        const SizedBox(height: 8),
+      ],
+      SizedBox(
+        width: double.infinity,
+        child: DuoButton.secondary(
+          label: _picking
+              ? 'ELIGIENDO…'
+              : (_screenshot == null ? 'ELEGIR CAPTURA' : 'CAMBIAR CAPTURA'),
+          onPressed: _picking ? null : _pickScreenshot,
+        ),
       ),
-      const SizedBox(height: 8),
-      DuoButton.primary(
-        label: _submitting ? 'ENVIANDO…' : 'ENVIAR SOLICITUD',
-        onPressed: (_screenshot == null || _submitting) ? null : _submit,
-      ),
+      // Regla de Kristian: lo que no se puede usar todavía, escondido.
+      if (_canSend) ...[
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: DuoButton.primary(
+            label: _submitting ? 'ENVIANDO…' : 'ENVIAR SOLICITUD',
+            onPressed: _submitting ? null : _submit,
+          ),
+        ),
+      ],
       const SizedBox(height: 8),
       Center(
         child: TextButton(
           onPressed: () => setState(() {
             _step = 0;
             _screenshot = null;
+            _trx.clear();
           }),
           child: const Text('Volver a los paquetes'),
         ),
@@ -390,6 +378,7 @@ class _BuyPointsScreenState extends State<BuyPointsScreen> {
           onPressed: () => setState(() {
             _step = 0;
             _screenshot = null;
+            _trx.clear();
             _credited = false;
           }),
         ),
@@ -514,7 +503,10 @@ class _PackCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            DuoButton.primary(label: 'COMPRAR', onPressed: onBuy),
+            SizedBox(
+              width: double.infinity,
+              child: DuoButton.primary(label: 'COMPRAR', onPressed: onBuy),
+            ),
           ],
         ),
       ),
@@ -522,52 +514,3 @@ class _PackCard extends StatelessWidget {
   }
 }
 
-class _PayRow extends StatelessWidget {
-  const _PayRow({
-    required this.label,
-    required this.value,
-    required this.onCopy,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onCopy;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface.withValues(alpha: 0.7),
-                  ),
-                ),
-                SelectableText(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            icon: const LucideIcon(LucideIcons.copy, size: 20),
-            onPressed: onCopy,
-          ),
-        ],
-      ),
-    );
-  }
-}

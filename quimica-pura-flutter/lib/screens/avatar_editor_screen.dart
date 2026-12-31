@@ -4,7 +4,7 @@
 // check. Se abre tocando el círculo grande de la cabecera de
 // Cuenta (que ya NO es la compañera del día).
 //
-// Libres: neutro, Brenda, Britany y Kristian (los assets de foto
+// Libres: neutro, Nucle y Kristian (los assets de foto
 // que ya existen). Premium: dorado, violeta y teal, del catálogo
 // de la tienda: solo se pueden elegir si ya se compraron; si no,
 // se ven bloqueados (foto atenuada + candado) y al tocarlos se
@@ -12,8 +12,8 @@
 // mismo campo equippedAvatar local y misma sincronización que los
 // premium — así el avatar se ve en Cuenta, Amigos, tabla y
 // torneos. El avatar por defecto va según el género del
-// onboarding (Femenino → Brenda, Masculino → Kristian, sin
-// género → neutro).
+// onboarding (Masculino → Kristian; Femenino o sin género →
+// neutro).
 
 import 'package:flutter/material.dart';
 
@@ -148,14 +148,15 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen> {
     if (saved == true && mounted) setState(() {});
   }
 
-  /// La galería: primero los 4 libres, luego los 3 premium del
+  /// La galería: primero los 5 libres, luego los premium del
   /// catálogo de la tienda (mismo orden que en la Tienda).
   List<_GalleryAvatar> get _gallery {
     const freeNames = {
       'avatar_default': 'Neutro',
-      'avatar_brenda': 'Brenda',
-      'avatar_britany': 'Britany',
-      'avatar_kristian': 'Kristian',
+      'avatar_nucle': 'Nucle',
+      'avatar_robot': 'Robot',
+      'avatar_mago': 'Mago',
+      'avatar_astronauta': 'Astronauta',
     };
     final items = <_GalleryAvatar>[
       for (final e in SocialService.freeAvatarAssets.entries)

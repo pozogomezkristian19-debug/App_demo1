@@ -1,6 +1,6 @@
 // Referidos (Quemia 7.3): Invitar y Canjear código.
 //
-// Invitar: el código grande + copiar, las gemelas arriba, "los
+// Invitar: el código grande + copiar, Nucle arriba, "los
 // dos ganan", usos restantes, aviso de amigo nuevo, hitos con
 // barra de progreso y los que más invitan. La barra de compartir
 // va FIJA abajo (fuera del scroll). Sin "Mensaje listo" (Quemia
@@ -21,6 +21,7 @@ import '../services/referral_rewards.dart';
 import '../services/referral_service.dart';
 import '../services/social_service.dart';
 import '../services/user_prefs.dart';
+import '../widgets/mascot_avatars.dart';
 import '../widgets/lucide_icons.dart';
 import '../widgets/online_gate.dart';
 import '../widgets/share_bar.dart';
@@ -211,34 +212,10 @@ class _ReferralsScreenState extends State<ReferralsScreen> {
                                     ),
                                   ),
                                 ),
-                              // Las gemelas arriba, como en el
-                              // mockup: Brenda (violeta) y Britany
-                              // (azul) en círculo, sin texto. Más
-                              // pequeñas (Quemia 7.6, Kristian: la
-                              // pantalla se sentía muy cargada).
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  ClipOval(
-                                    child: Image.asset(
-                                      'assets/brenda.png',
-                                      width: 96,
-                                      height: 96,
-                                      fit: BoxFit.cover,
-                                      filterQuality: FilterQuality.medium,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  ClipOval(
-                                    child: Image.asset(
-                                      'assets/britany.png',
-                                      width: 96,
-                                      height: 96,
-                                      fit: BoxFit.cover,
-                                      filterQuality: FilterQuality.medium,
-                                    ),
-                                  ),
-                                ],
+                              // Nucle presentando (palmas arriba), sin texto.
+                              const Center(
+                                child: NucleImage(
+                                    size: 120, mood: MascotMood.present),
                               ),
                               const SizedBox(height: 16),
                               Text(

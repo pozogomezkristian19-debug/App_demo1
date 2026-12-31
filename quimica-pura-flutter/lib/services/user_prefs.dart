@@ -35,8 +35,6 @@ class UserPrefs {
   static const _kThemeAccent = 'melli_theme_accent'; // 'verde' | 'violeta'
   static const _kRulesSeenV6 = 'melli_rules_seen_v6';
   static const _kTrialEndedShown = 'quemia_trial_ended_shown';
-  static const _kMetBrenda = 'melli_met_brenda';
-  static const _kMetBritany = 'melli_met_britany';
   static const _kMetKristian = 'melli_met_kristian';
   // Crear cuenta (Quemia 7.7, Kristian 2026-11-13, flujo estilo
   // Duolingo): cómo supo de Quemia, cuánta química sabe y su meta
@@ -154,8 +152,6 @@ class UserPrefs {
   static String themeAccent = 'verde';
   static final ValueNotifier<String> themeAccentNotifier =
       ValueNotifier('verde');
-  static bool metBrenda = false; // ¿Brenda ya se presentó?
-  static bool metBritany = false; // ¿Britany ya se presentó?
   static bool metKristian = false; // ¿Kristian ya se presentó?
 
   static Future<void> load() async {
@@ -196,8 +192,6 @@ class UserPrefs {
     themeAccentNotifier.value = themeAccent;
     rulesSeenV6 = prefs.getBool(_kRulesSeenV6) ?? false;
     trialEndedShown = prefs.getBool(_kTrialEndedShown) ?? false;
-    metBrenda = prefs.getBool(_kMetBrenda) ?? false;
-    metBritany = prefs.getBool(_kMetBritany) ?? false;
     metKristian = prefs.getBool(_kMetKristian) ?? false;
     // Crear cuenta (Quemia 7.7): cómo supo de Quemia, cuánto sabe
     // y su meta diaria. Sin guardar: '' / -1 / 10 min.
@@ -365,18 +359,6 @@ class UserPrefs {
     final prefs = await SharedPreferences.getInstance();
     trialEndedShown = true;
     await prefs.setBool(_kTrialEndedShown, true);
-  }
-
-  /// La gemela se acaba de presentar por primera vez.
-  static Future<void> saveMetTwin(bool twinA) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (twinA) {
-      metBrenda = true;
-      await prefs.setBool(_kMetBrenda, true);
-    } else {
-      metBritany = true;
-      await prefs.setBool(_kMetBritany, true);
-    }
   }
 
   /// Kristian se acaba de presentar por primera vez.

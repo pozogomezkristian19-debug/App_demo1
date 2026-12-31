@@ -33,6 +33,7 @@ import 'buy_points_screen.dart';
 import '../services/localization.dart';
 import '../services/progress.dart';
 import '../services/remote_shop_catalog.dart';
+import '../services/remote_tuning.dart';
 import '../services/social_service.dart';
 import '../services/sound_service.dart';
 import '../services/user_prefs.dart';
@@ -507,7 +508,9 @@ class _BuyPointsCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'Compra puntos con Transfermóvil',
+                          RemoteTuning.paymentsOpen
+                              ? 'Compra puntos por transferencia'
+                              : tr('paymentsPausedShort'),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -666,7 +669,7 @@ class _ItemCard extends StatelessWidget {
     'avatar_dorado':
         'El rey de la química. Solo para los que llegan a 200 puntos.',
     'avatar_violeta':
-        'Violeta como Brenda. Para que te vean desde la última fila.',
+        'Violeta intenso. Para que te vean desde la última fila.',
     'avatar_teal': 'Teal como la app. Discreto por fuera, crack por dentro.',
   };
 

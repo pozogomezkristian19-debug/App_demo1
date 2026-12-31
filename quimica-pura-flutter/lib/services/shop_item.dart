@@ -206,7 +206,7 @@ const List<ShopItem> kShopCatalog = [
       color: 0xFF8B5CF6,
       asset: 'assets/avatar_violeta.png',
       description:
-          'Violeta como Brenda. Para que te vean desde la última fila.',
+          'Violeta intenso. Para que te vean desde la última fila.',
       sortOrder: 5),
   ShopItem(
       id: 'avatar_teal',
@@ -256,35 +256,9 @@ const List<ShopItem> kShopCatalog = [
       description:
           'La científica con su matraz verde. La química es lo suyo.',
       sortOrder: 10),
-  ShopItem(
-      id: 'avatar_robot',
-      name: 'Robot',
-      kind: 'avatar',
-      price: 150,
-      color: 0xFF94A3B8,
-      asset: 'assets/avatar_robot.png',
-      description:
-          'Un robot simpático con ojos azules. Nunca se cansa de estudiar.',
-      sortOrder: 11),
-  ShopItem(
-      id: 'avatar_mago',
-      name: 'Mago',
-      kind: 'avatar',
-      price: 200,
-      color: 0xFF8B5CF6,
-      asset: 'assets/avatar_mago.png',
-      description: 'El mago de las pociones. La química también es magia.',
-      sortOrder: 12),
-  ShopItem(
-      id: 'avatar_astronauta',
-      name: 'Astronauta',
-      kind: 'avatar',
-      price: 150,
-      color: 0xFFF97316,
-      asset: 'assets/avatar_astronauta.png',
-      description:
-          'El astronauta que explora las estrellas. Más allá de la química.',
-      sortOrder: 13),
+  // Robot, Mago y Astronauta son GRATIS desde 1.0.6 (Kristian
+  // 2026-12-18): viven en SocialService.freeAvatarAssets y la
+  // Tienda no los vende (ver kFreeAvatarIds).
   // Insignias nuevas (2026-11-18).
   ShopItem(
       id: 'badge_corona',
@@ -375,3 +349,13 @@ const List<ShopItem> kShopCatalog = [
       description: 'Hielo cristalino alrededor de tu foto. Fresco y limpio.',
       sortOrder: 23),
 ];
+
+/// Avatares gratis de la galería (1.0.6). La Tienda nunca los
+/// vende, aunque el catálogo del servidor todavía los traiga.
+const Set<String> kFreeAvatarIds = {
+  'avatar_default',
+  'avatar_nucle',
+  'avatar_robot',
+  'avatar_mago',
+  'avatar_astronauta',
+};

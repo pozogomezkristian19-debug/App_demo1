@@ -5,8 +5,9 @@
 // verde, y este botón no tiene borde de ningún tipo: solo el verde
 // oficial de WhatsApp (#25D366), el logo y una sombra suave.
 //
-// Lleva directo al chat del creador (wa.me/5356519431); la lógica de
-// apertura vive en main.dart y se pasa como [onPressed].
+// SIN USO desde 1.0.6: el soporte es por correo (support_contact.dart)
+// y la app no enseña ningún teléfono. Se deja el widget por si algún
+// día vuelve un botón de soporte; la acción se pasa como [onPressed].
 
 import 'package:flutter/material.dart';
 

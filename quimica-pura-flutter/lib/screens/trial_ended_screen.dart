@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 
 import '../services/localization.dart';
 import '../services/premium_service.dart';
+import '../services/remote_tuning.dart';
 import '../widgets/duo_button.dart';
 import '../widgets/lucide_icons.dart';
 
@@ -116,7 +117,11 @@ class TrialEndedScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        tr('trialEndedPayNote'),
+                        // 1.0.6: con los pagos en pausa no se promete
+                        // pagar por Transfermóvil.
+                        tr(RemoteTuning.paymentsOpen
+                            ? 'trialEndedPayNote'
+                            : 'trialEndedPayPausedNote'),
                         style: TextStyle(fontSize: 15, color: textColor),
                       ),
                     ),

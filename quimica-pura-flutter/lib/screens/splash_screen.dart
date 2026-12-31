@@ -21,7 +21,7 @@
 // sigue al brillo del teléfono, igual que el drawable nocturno.
 //
 // EL ARTE: en claro, assets/app_icon.png, el anillo órbita (el icono
-// lanzador: un cuadrado blanco redondeado OPACO, NO las gemelas). En
+// lanzador: un cuadrado blanco redondeado OPACO, NO la mascota). En
 // claro la baldosa blanca se funde con el fondo blanco y se ve solo
 // el anillo, igual que el splash nativo. En oscuro, assets/
 // ring_logo.png, el anillo TRANSPARENTE del splash nativo (copiado de

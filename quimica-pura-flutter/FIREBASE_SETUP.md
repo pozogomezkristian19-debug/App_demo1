@@ -216,7 +216,7 @@ para la de admin ni al revés.
   `pointsHardGain`, `pointsHardLoss` (int; p. ej. fácil +3/−5, media +5/−8,
   difícil +8/−12), `maxLives` (int, 5),
   `supportNumber` (string: número de soporte en formato internacional, sin
-  `+` ni espacios, p. ej. `5356519431` — es el número que la ventanita de
+  `+` ni espacios, p. ej. `5350000000` — es el número que la ventanita de
   Soporte ofrece como opción de WhatsApp cuando `showWhatsApp` está en
   `true`), `showWhatsApp` (bool: muestra o no la opción de WhatsApp en la
   ventanita de Soporte; **apagado (`false`) por ahora**, hasta que haya un

@@ -120,6 +120,8 @@ class RemoteShopCatalog {
     for (final doc in raw) {
       final item = ShopItem.fromMap(doc, doc['id']?.toString());
       if (item == null || !item.active) continue;
+      // Gratis desde 1.0.6: no se venden en la Tienda.
+      if (kFreeAvatarIds.contains(item.id)) continue;
       out.add(item);
     }
     out.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
@@ -159,11 +161,19 @@ class RemoteShopCatalog {
       for (final entry in decoded) {
         if (entry is Map<String, dynamic>) {
           final item = ShopItem.fromMap(entry, entry['id']?.toString());
-          if (item != null && item.active) out.add(item);
+          if (item != null &&
+              item.active &&
+              !kFreeAvatarIds.contains(item.id)) {
+            out.add(item);
+          }
         } else if (entry is Map) {
           final map = Map<String, dynamic>.from(entry);
           final item = ShopItem.fromMap(map, map['id']?.toString());
-          if (item != null && item.active) out.add(item);
+          if (item != null &&
+              item.active &&
+              !kFreeAvatarIds.contains(item.id)) {
+            out.add(item);
+          }
         }
       }
       out.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));

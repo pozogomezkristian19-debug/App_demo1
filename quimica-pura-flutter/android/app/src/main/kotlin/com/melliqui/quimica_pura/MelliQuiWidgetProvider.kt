@@ -1,7 +1,7 @@
 // Widget de la pantalla de inicio (mejorado, 2026-11-18, diseño v3
 // aprobado por Kristian: tarjeta estilo Duolingo (blanca en claro,
 // oscura en oscuro), cara de
-// Brenda, llama + racha, tip de estudio del día, meta del día con
+// Nucle, llama + racha, tip de estudio del día, meta del día con
 // barra teal, corazón + vidas sobre 10 y rayo + puntos).
 // Al tocarla se abre la app.
 // Plantilla del paquete home_widget 0.10.0 (su ejemplo): extiende
@@ -39,7 +39,7 @@ class MelliQuiWidgetProvider : HomeWidgetProvider() {
                 HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
             setOnClickPendingIntent(R.id.widget_container, pendingIntent)
 
-            // Cara de Brenda en círculo (assets de Flutter): si no se
+            // Cara de Nucle en círculo (assets de Flutter): si no se
             // puede leer, el ImageView queda vacío y no rompe nada.
             setCircularFace(context, this)
 
@@ -87,13 +87,13 @@ class MelliQuiWidgetProvider : HomeWidgetProvider() {
     }
   }
 
-  /// Cara de Brenda recortada en círculo desde los assets de
-  /// Flutter (flutter_assets/assets/brenda.png); si no se puede
+  /// Cara de Nucle (la mascota) recortada en círculo desde los assets de
+  /// Flutter (flutter_assets/assets/nucle_notif.png); si no se puede
   /// leer, se prueba el avatar por defecto. Sin cara no se rompe
   /// nada: el ImageView queda vacío.
   private fun setCircularFace(context: Context, views: RemoteViews) {
     try {
-      val bitmap = decodeFace(context, "flutter_assets/assets/brenda.png")
+      val bitmap = decodeFace(context, "flutter_assets/assets/nucle_notif.png")
           ?: decodeFace(context, "flutter_assets/assets/avatar_default.png")
           ?: return
       val size = minOf(bitmap.width, bitmap.height)

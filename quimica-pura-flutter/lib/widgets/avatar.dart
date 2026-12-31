@@ -60,7 +60,7 @@ class _AvatarPainter extends CustomPainter {
       Paint()..color = bgColors[_style % bgColors.length],
     );
 
-    // Tonos de piel (morenos claros, como las gemelas del regalo).
+    // Tonos de piel (morenos claros, como las personas reales).
     const skins = [
       Color(0xFFD9A066),
       Color(0xFFC68E6A),

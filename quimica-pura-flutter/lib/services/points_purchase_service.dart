@@ -229,6 +229,7 @@ class PointsPurchaseService {
   Future<bool> submitPointsRequest({
     required PointsPack pack,
     String screenshotData = '',
+    String transactionNumber = '',
   }) async {
     final uid = _uid ?? AuthService.currentUid;
     if (uid == null || uid.isEmpty) {
@@ -270,6 +271,7 @@ class PointsPurchaseService {
           'screenshotUrl': '',
           'screenshotPath': '',
           'screenshotData': screenshotData,
+          'transactionNumber': transactionNumber.trim(),
           'status': 'pending',
           'reason': '',
           'createdAt': DateTime.now(),

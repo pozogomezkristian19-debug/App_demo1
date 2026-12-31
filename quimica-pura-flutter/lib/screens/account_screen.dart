@@ -23,7 +23,7 @@
 //   listas); botón QR al lado de AGREGA AMIGOS; tarjeta
 //   "¡Completa tu perfil!".
 // - El avatar del usuario NO cambia: solo su presentación, grande
-//   y limpia. Las gemelas Brenda (violeta) y Britany (azul) no
+//   y limpia. La mascota Nucle no
 //   cambian: la compañera del día sigue en su línea pequeña.
 // - El selector de foto del usuario (subir foto propia) sigue
 //   QUITADO (fix2, item 6): la galería de avatares solo usa las
@@ -73,7 +73,7 @@ import '../widgets/profile_animation.dart';
 import '../widgets/set_password_form.dart';
 import '../widgets/social_avatar.dart';
 import '../widgets/trial_banner.dart';
-import '../widgets/twin_avatars.dart';
+import '../widgets/mascot_avatars.dart';
 import '../widgets/username_editor_flow.dart';
 import 'profile_qr_screen.dart';
 import 'public_profile_screen.dart';
@@ -92,7 +92,7 @@ const _amber = Color(0xFFF59E0B);
 /// de siempre (fondo blanco, tinta #4B4B4B, gris #777777, líneas
 /// #E5E5E5); en oscuro son verdes oscuros, para que Cuenta no se
 /// quede blanca en modo oscuro (item 8: oscuro verde, sin
-/// violeta/azul/ámbar). Las gemelas (Brenda violeta, Britany azul)
+/// violeta/azul/ámbar). La mascota (Nucle)
 /// NO cambian: son las mascotas, no el acento del tema.
 class _CuentaColors {
   const _CuentaColors({
@@ -824,7 +824,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   style: TextStyle(fontWeight: FontWeight.bold, color: c.ink),
                 ),
                 Text(
-                  ' · ${tr('creatorWord')}: CraigKamer',
+                  ' · ${tr('creatorWord')}: Uniq',
                   style: TextStyle(color: c.inkSoft),
                 ),
               ],
@@ -1450,7 +1450,7 @@ class _QrSquareButton extends StatelessWidget {
 }
 
 /// Tarjeta "¡Completa tu perfil! QUEDA 1 PASO" (punto 4): con una
-/// melliza (la compañera del día, nunca el búho de Duolingo) y el
+/// mascota (la compañera del día, nunca el búho de Duolingo) y el
 /// botón CONTINUAR. Solo se enseña si hay sesión y aún no hay
 /// nombre de usuario.
 class _CompleteProfileCard extends StatelessWidget {
@@ -1463,7 +1463,7 @@ class _CompleteProfileCard extends StatelessWidget {
     final c = _CuentaColors.of(context);
     final companion = companionOfTheDay();
     // Pulido (2026-11-16): pop elástico al aparecer la primera
-    // vez. La melliza queda ESTÁTICA (Kristian 2026-11-16:
+    // vez. La mascota queda ESTÁTICA (Kristian 2026-11-16:
     // "quítale la mascota" — la respiración en bucle se quitó
     // con el resto de animaciones de la mascota).
     return PopOnMount(

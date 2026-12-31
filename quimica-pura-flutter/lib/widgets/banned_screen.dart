@@ -1,7 +1,9 @@
 // Pantalla de bloqueo (ronda fix8, analítica): si el creador baneó
 // la cuenta (campo 'banned' en su documento de Firestore), la app
 // arranca mostrando esto en vez de la app normal. Solo un botón:
-// escribir a Soporte por WhatsApp. Los textos salen de tr() (las
+// escribir a Soporte por CORREO (1.0.6: soporte.quemia@gmail.com,
+// ningún teléfono). El correo también va escrito, para copiarlo si
+// el teléfono no tiene app de correo. Los textos salen de tr() (las
 // claves bannedTitle/bannedBody/bannedSupport las añade otro agente
 // a localization.dart; si aún no existen, tr() devuelve la clave).
 //
@@ -10,22 +12,17 @@
 // #00C2A8, tipografía limpia. Nada rústico ni amontonado.
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 import '../services/localization.dart';
 import '../services/accent.dart';
+import '../services/support_contact.dart';
 import 'brand_logo.dart';
+import 'payments_paused_card.dart';
 
 class BannedScreen extends StatelessWidget {
   const BannedScreen({super.key});
 
-  static const _kSupportUrl = 'https://wa.me/5356519431';
-
   Future<void> _openSupport() async {
-    final uri = Uri.parse(_kSupportUrl);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    await openSupportEmail(subject: 'Cuenta suspendida en Quemia');
   }
 
   @override
@@ -92,7 +89,10 @@ class BannedScreen extends StatelessWidget {
                       color: BrandColors.ink,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 20),
+                  const SupportEmailRow(
+                      subject: 'Cuenta suspendida en Quemia'),
+                  const SizedBox(height: 16),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: AppAccent.primary,
@@ -104,13 +104,17 @@ class BannedScreen extends StatelessWidget {
                       elevation: 4,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: const StadiumBorder(),
+                      // Familia explícita: el textStyle del botón no
+                      // hereda la del tema (sin esto salía en la
+                      // fuente del sistema, no en Nunito).
                       textStyle: const TextStyle(
+                        fontFamily: 'Nunito',
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     onPressed: _openSupport,
-                    icon: const Icon(Icons.chat, size: 20),
+                    icon: const Icon(Icons.mail_outline, size: 20),
                     label: Text(tr('bannedSupport')),
                   ),
                 ],

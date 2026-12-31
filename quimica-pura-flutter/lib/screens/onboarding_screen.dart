@@ -11,6 +11,7 @@ import '../widgets/duo_button.dart';
 import '../widgets/google_sign_in_button.dart';
 import '../widgets/icon_animations.dart';
 import '../widgets/lucide_icons.dart';
+import '../widgets/mascot_avatars.dart';
 import '../widgets/password_rules.dart';
 import '../widgets/play_once_lottie.dart';
 import '../widgets/quemia_field.dart';
@@ -122,7 +123,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_page == 10 && !_profileOk) return;
     // 12 páginas (Quemia 7.7, Kristian 2026-11-13): 0 bienvenida,
     // 1 elección (empezar / tengo cuenta / sin conexión), 2 la
-    // gemela que se presenta, 3 cómo supo de Quemia, 4 cuánta
+    // mascota que se presenta, 3 cómo supo de Quemia, 4 cuánta
     // química sabe, 5 meta diaria, 6 notificaciones, 7 el widget
     // (2026-11-18, diseño v3 aprobado: pedirlo no es obligatorio),
     // 8 la racha nueva, 9 aviso "¡No pierdas tu progreso!"
@@ -733,8 +734,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       showOffline: !widget.fromAccount,
                       onBack: widget.onCancel,
                     ),
-                    // La gemela que se presenta (Quemia 7.7, Kristian
-                    // 2026-11-13, vídeo de Duolingo): Brenda se
+                    // La mascota que se presenta (Quemia 7.7, Kristian
+                    // 2026-11-13, vídeo de Duolingo): Nucle se
                     // presenta en su bocadillo; atrás vuelve a la
                     // elección y "Vamos" sigue a las preguntas.
                     _MascotIntroPage(
@@ -784,7 +785,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     // 9) Aviso antes del registro (Quemia 7.7,
                     // Kristian 2026-11-13, la pantalla de Duolingo
                     // "¡No pierdas tu progreso! Vamos a crear tu
-                    // perfil."): Brenda con su bocadillo y
+                    // perfil."): Nucle con su bocadillo y
                     // CONTINUAR. Con flecha atrás (Kristian
                     // 2026-11-15: sin deslizar, también vuelve con
                     // botón): vuelve a la racha.
@@ -827,7 +828,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               // Botón fijado abajo (diseño Duolingo §1.4): sólido teal
               // + labio. Solo en la Bienvenida ("Continuar"): la
-              // Elección, la gemela, el registro y las demás tienen
+              // Elección, la mascota, el registro y las demás tienen
               // sus propios botones. Entra deslizándose desde abajo
               // con opacidad (animación simple, como el botón del
               // vídeo de Duolingo).
@@ -2063,7 +2064,7 @@ class _WelcomePage extends StatelessWidget {
 
 /// Pantalla de elección (Quemia 7.7, Kristian 2026-11-13): tras la
 /// Bienvenida, la app pregunta cómo entrar — estilo Duolingo (las
-/// gemelas arriba, título y botones grandes), pero con la identidad
+/// mascota arriba, título y botones grandes), pero con la identidad
 /// de Quemia y textos propios (NO es una copia de la pantalla de
 /// Duolingo: ni el búho, ni "EMPIEZA AHORA", ni "YA TENGO UNA
 /// CUENTA"). Tres caminos: crear perfil (sin Google), entrar con
@@ -2102,7 +2103,7 @@ class _ChoicePage extends StatelessWidget {
     final subtitleColor = isDark
         ? scheme.onSurface.withValues(alpha: 0.75)
         : const Color(0xFF777777);
-    // Azul de Britany (sistema de color Duolingo, colores de
+    // Azul (sistema de color Duolingo, colores de
     // Quemia): el botón secundario ("Entrar con mi cuenta") va en
     // azul, el primario ("Crear mi perfil") en teal. En oscuro el
     // azul se aclara para leerse sobre el botón oscuro.
@@ -2112,7 +2113,7 @@ class _ChoicePage extends StatelessWidget {
     // como Duolingo): el título arriba, la animación en el
     // centro ocupando el espacio libre (Expanded) y los 3 botones
     // pegados al fondo, como en la Racha y en la Presentación de
-    // Brenda. Antes las gemelas iban arriba en 90 dp y quedaba un
+    // Nucle. Antes la mascota iban arriba en 90 dp y quedaba un
     // hueco vacío enorme en el medio (Kristian 2026-11-13: "yo le
     // veo un hueco muy vacío al principio. Guíate más por
     // Duolingo").
@@ -2142,7 +2143,7 @@ class _ChoicePage extends StatelessWidget {
             child: Center(
               // Animación Lottie de contraseña segura (Kristian
               // 2026-11-14: "para la parte de cómo quieres
-              // empezar pon esto en vez de las dos mellizas"):
+              // empezar pon esto en vez de las dos mascotas"):
               // candado amarillo + escudo verde + la barra azul
               // donde van apareciendo los asteriscos de la
               // contraseña, en bucle. En pruebas queda quieta en
@@ -2173,7 +2174,7 @@ class _ChoicePage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           // 2) Ya tengo cuenta: entrar (inicio de sesión). Botón
-          // secundario AZUL (Britany): el secundario va en azul,
+          // secundario AZUL: el secundario va en azul,
           // como en Duolingo, pero con el azul de Quemia. Mismo
           // patrón que el del Perfil (etiqueta vacía + fila [G +
           // texto] superpuesta, para que la G quede pegada al
@@ -2253,10 +2254,10 @@ class _ChoicePage extends StatelessWidget {
   }
 }
 
-/// La gemela que se presenta (Quemia 7.7, Kristian 2026-11-13,
+/// La mascota que se presenta (Quemia 7.7, Kristian 2026-11-13,
 /// vídeo de Duolingo): como la pantalla del búho — flecha atrás
 /// arriba, la mascota en el centro con su bocadillo y un botón
-/// grande abajo — pero con Brenda (no el búho) y textos propios.
+/// grande abajo — pero con Nucle (no el búho) y textos propios.
 /// "Vamos" sigue al perfil; la flecha vuelve a la elección.
 class _MascotIntroPage extends StatelessWidget {
   const _MascotIntroPage({required this.onBack, required this.onVamos});
@@ -2289,27 +2290,12 @@ class _MascotIntroPage extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Chica saludando en bucle (Lottie, Kristian
-                // 2026-11-14: "para el hola soy Brenda pon esto"):
-                // la animación "girl-hi-or-wave" de LottieFiles en
-                // vez de la foto de Brenda. En pruebas queda quieta
-                // en el primer cuadro para que pumpAndSettle no se
-                // quede esperando al bucle infinito.
-                Lottie.asset(
-                  'assets/girl_wave.json',
-                  width: 240,
-                  height: 240,
-                  fit: BoxFit.contain,
-                  repeat: true,
-                  animate: !isFlutterTest,
-                ),
+                // Nucle, la mascota de Quemia, saludando.
+                const NucleImage(size: 240, hero: true),
                 const SizedBox(height: 20),
-                // Bocadillo con la cola hacia Brenda: un cuadrado
-                // girado 45° en el borde superior — la mitad de
-                // dentro se funde con el bocadillo y la de fuera
-                // se ve como un triangulito apuntando a ella.
-                // Aparece con un pop suave (escala + opacidad)
-                // justo después de que Brenda aterriza.
+                // Bocadillo con la cola hacia Nucle: un cuadrado
+                // girado 45° en el borde superior. Aparece con un
+                // pop suave (escala + opacidad).
                 _PopIn(
                   delay: const Duration(milliseconds: 250),
                   child: Stack(
@@ -2324,7 +2310,7 @@ class _MascotIntroPage extends StatelessWidget {
                           border: Border.all(color: bubbleBorder, width: 2),
                         ),
                         child: Text(
-                          tr('obBrendaHello'),
+                          tr('obMascotHello'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 18,
@@ -2428,7 +2414,7 @@ class _AccountLottieState extends State<_AccountLottie>
 /// registrarte y continuar": Google y correo, SIN pedir el nombre
 /// ni el género. El nombre de usuario se coge del correo: con
 /// Google, el primer nombre de la cuenta; con correo, el prefijo
-/// del correo. Una sola gemela (Brenda, la guía), como Duo solo
+/// del correo. Una sola mascota (Nucle, la guía), como Duo solo
 /// en la imagen de Duolingo.
 class _RegisterPage extends StatelessWidget {
   const _RegisterPage({
@@ -2485,7 +2471,7 @@ class _RegisterPage extends StatelessWidget {
           ),
           // Icono de cuenta (Lottie, Kristian 2026-11-14: la
           // animación "man-account-icon" de LottieFiles en la
-          // pantalla de registrarse, en vez de Brenda).
+          // pantalla de registrarse, en vez de la mascota).
           const Center(
             child: _AccountLottie(width: 160, height: 160),
           ),
@@ -2679,7 +2665,7 @@ class _ProfileNudgePage extends StatelessWidget {
               children: [
                 // Icono de cuenta arriba (Lottie, Kristian 2026-11-14:
                 // la animación "man-account-icon" de LottieFiles en
-                // el aviso de crear perfil, en vez de Brenda).
+                // el aviso de crear perfil, en vez de la mascota).
                 const _AccountLottie(width: 200, height: 200),
                 const SizedBox(height: 20),
                 // Bocadillo DEBAJO del avatar (Kristian 2026-11-14:
@@ -4030,7 +4016,7 @@ class _ForgotPasswordFlowState extends State<_ForgotPasswordFlow> {
 }
 
 /// Pop suave (escala + opacidad) con retardo: para el bocadillo de
-/// Brenda y la llama de la racha. Sin paquetes, solo Flutter. Con
+/// la mascota y la llama de la racha. Sin paquetes, solo Flutter. Con
 /// movimiento reducido se ve directo, sin animar.
 class _PopIn extends StatefulWidget {
   const _PopIn({required this.child, this.delay = Duration.zero});
@@ -4222,7 +4208,7 @@ class _OptionCard extends StatelessWidget {
 /// oficial amarillo-naranja-rosa-violeta-azul, no un rosa plano),
 /// Facebook la f azul, TikTok la nota negra con sombras cian y
 /// magenta (en oscuro, la nota blanca oficial). Amigos/familia
-/// sigue con el corazón violeta de Brenda y Otra con el icono gris:
+/// sigue con el corazón violeta y Otra con el icono gris:
 /// no son apps, no tienen logo.
 class _SourceOption {
   const _SourceOption(this.value, this.labelKey, this.icon, this.color,
@@ -4764,7 +4750,7 @@ class _StreakPage extends StatelessWidget {
                       // la llama nueva "fireeeeee" y pidió que suene
                       // una sola vez al abrir la página y luego quede
                       // quieta): la animación "streak-fire" de
-                      // LottieFiles, sin Brenda y sin la llama
+                      // LottieFiles, sin mascota y sin la llama
                       // vectorial dibujada.
                       _PopIn(
                         child: const PlayOnceLottie(

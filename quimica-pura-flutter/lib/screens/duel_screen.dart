@@ -23,7 +23,7 @@ import '../widgets/online_gate.dart';
 import '../widgets/shadows.dart';
 import '../widgets/simple_quiz.dart';
 import '../widgets/social_avatar.dart';
-import '../widgets/twin_avatars.dart';
+import '../widgets/mascot_avatars.dart';
 
 class DuelScreen extends StatefulWidget {
   const DuelScreen({
@@ -600,15 +600,8 @@ class _ResultView extends StatelessWidget {
                               child: Stack(
                                 clipBehavior: Clip.none,
                                 children: [
-                                  ClipOval(
-                                    child: Image.asset(
-                                      companionAsset(companionOfTheDay()),
-                                      width: 168,
-                                      height: 168,
-                                      fit: BoxFit.cover,
-                                      filterQuality: FilterQuality.medium,
-                                    ),
-                                  ),
+                                  const NucleImage(
+                                      size: 168, mood: MascotMood.celebrate),
                                   if (match.iWon)
                                     const Positioned(
                                       right: -8,
@@ -659,8 +652,8 @@ class _ResultView extends StatelessWidget {
                                 avatar: SocialAvatar(
                                   username: UserPrefs.userName,
                                   avatarAsset:
-                                      SocialService.equippedAvatarAsset ??
-                                          companionAsset(Companion.kristian),
+                                      SocialService.displayAvatarAssetForGender(
+                                          UserPrefs.userGender),
                                   badgeId: SocialService.equippedBadgeId,
                                   frameItem: SocialService.equippedFrameItem,
                                   frameRingWidth: 6,

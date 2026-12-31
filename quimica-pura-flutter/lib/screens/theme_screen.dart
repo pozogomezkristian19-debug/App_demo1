@@ -30,7 +30,7 @@ const _violet = Color(0xFF8B5CF6);
 
 /// Colores según el tema (igual que en Cuenta): en claro fondo
 /// blanco y tarjeta #F7F7F7; en oscuro verde oscuro, sin violeta,
-/// azul ni ámbar de fondo (las gemelas no cambian: son mascotas).
+/// azul ni ámbar de fondo (la mascota no cambia).
 class _ThemeColors {
   const _ThemeColors({
     required this.bg,

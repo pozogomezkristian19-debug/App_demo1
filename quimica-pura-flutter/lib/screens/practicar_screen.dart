@@ -31,7 +31,7 @@ import '../widgets/report_question.dart';
 import '../widgets/simple_quiz.dart';
 import '../screens/calculator_screen.dart';
 import '../widgets/numeric_answer_field.dart';
-import '../widgets/twin_avatars.dart';
+import '../widgets/mascot_avatars.dart';
 
 // Practicar estilo Duolingo: niveles por tema, repaso de errores y memoria
 // que no se borra al cerrar la app (todo vive en ProgressService, que
@@ -92,6 +92,8 @@ const double _pathTopGap = 28.0;
 // Nodo Duolingo (§3.2.1): 80 dp, cara sólida teal + labio 4 px.
 const double _nodeSize = 80.0;
 const double _nodeCenterY = 50.0; // centro del nodo dentro de su fila
+const double _peekSize = 60.0; // Nucle junto al nivel actual
+const double _peekGap = 18.0; // aire entre Nucle y el nivel
 
 // Desplazamiento horizontal de cada nodo (px desde el centro): el camino
 // serpentea izquierda-centro-derecha, como en Duolingo.
@@ -1154,6 +1156,7 @@ class _TopicPathSection extends StatelessWidget {
     // Las linecitas punteadas entre nodos volvieron (corrección de
     // Kristian, 2026-11-11): el camino serpenteante las llevaba en
     // la 6.3 y el rediseño Duolingo las había quitado.
+    final narrowBanner = MediaQuery.sizeOf(context).width < 380;
     return SizedBox(
       height: _headerH + _pathTopGap + levelCount * _rowH,
       child: Column(
@@ -1168,7 +1171,7 @@ class _TopicPathSection extends StatelessWidget {
               // los nombres de tema del camino van en mayúsculas,
               // y el subtítulo también); subtítulo 15 pt peso 500
               // blanco al 85 %. A la derecha, la mascota ilustrada
-              // (Brenda/Britany, sin aro) en lugar del círculo
+              // (Nucle, sobre disco blanco) en lugar del círculo
               // blanco con el símbolo del tema.
               decoration: BoxDecoration(
                 // Bloqueado en oscuro (auditoría 7.2): gris
@@ -1224,7 +1227,12 @@ class _TopicPathSection extends StatelessWidget {
                                 child: Text(
                                     localizedTopicTitle(topic).toUpperCase(),
                                     style: TextStyle(
-                                        fontSize: 20,
+                                        // Teléfonos estrechos (360 dp): letra
+                                        // algo menor para no partir palabras
+                                        // largas («ESTEQUIOMETRÍA»).
+                                        fontSize: constraints.maxWidth < 210
+                                            ? 17
+                                            : 20,
                                         fontWeight: FontWeight.w800,
                                         color: locked
                                             ? (isDark
@@ -1259,18 +1267,33 @@ class _TopicPathSection extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  // Mascota ilustrada a la derecha (sin aro, sin
-                  // círculo blanco): Brenda los días pares y
-                  // Britany los impares.
-                  ClipOval(
-                    child: Image.asset(
-                      companionAsset(DateTime.now().day.isEven
-                          ? Companion.brenda
-                          : Companion.britany),
-                      width: 104,
-                      height: 104,
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.medium,
+                  // Nucle a la derecha, libre sobre el cartel (sin
+                  // disco: con disco le sobresalían aros, mano y pies
+                  // y se veía feo, Kristian 2026-12-18). Entero, sin
+                  // recortes; un halo blanco difuminado (sin borde)
+                  // lo separa del teal del cartel.
+                  // En teléfonos estrechos (<380 dp) un poco más
+                  // pequeño para que el texto del cartel quepa entero.
+                  SizedBox(
+                    width: narrowBanner ? 90 : 108,
+                    height: narrowBanner ? 90 : 108,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(colors: [
+                              Colors.white.withValues(alpha: locked ? 0.0 : 0.38),
+                              Colors.white.withValues(alpha: 0.0),
+                            ], stops: const [0.35, 1.0]),
+                          ),
+                          child: const SizedBox.expand(),
+                        ),
+                        NucleImage(
+                            size: narrowBanner ? 88 : 104,
+                            mood: MascotMood.point),
+                      ],
                     ),
                   ),
                 ],
@@ -1498,7 +1521,7 @@ class _LevelNodeRowState extends State<_LevelNodeRow>
                     ),
                   ),
                 ),
-              // La gemela del día, junto al nodo actual, como en
+              // El compañero del día, junto al nodo actual, como en
               // Duolingo: a un lado del camino, con aire de sobra
               // (más de 20 dp hasta el halo incluso en su pulso
               // máximo), para que la cara no tape ni roce el
@@ -1508,13 +1531,20 @@ class _LevelNodeRowState extends State<_LevelNodeRow>
               // izquierda lleva la mascota a la derecha y al revés.
               // Rediseño Duolingo (§3.2.7): sin anillo teal.
               if (widget.isCurrent)
+                // Nucle ENTERO junto al nivel actual, saludando para
+                // invitar a jugar (2026-12-18: la pose «asoma» se veía
+                // recortada en línea recta; ya no se usa aquí). Si
+                // sale a la derecha, se voltea para mirar al nivel.
                 Positioned(
                   left: offset >= 0
-                      ? cx - _nodeSize / 2 - 72
-                      : cx + _nodeSize / 2 + 32,
-                  top: _nodeCenterY - 20,
-                  child: CompanionAvatar(
-                      companion: companionOfTheDay(), size: 40, ring: false),
+                      ? cx - _nodeSize / 2 - _peekGap - _peekSize
+                      : cx + _nodeSize / 2 + _peekGap,
+                  top: _nodeCenterY - _peekSize / 2,
+                  child: Transform.flip(
+                    flipX: offset < 0,
+                    child: const NucleImage(
+                        size: _peekSize, mood: MascotMood.wave),
+                  ),
                 ),
               Positioned(
                 left: cx - _nodeSize / 2,
@@ -2305,8 +2335,8 @@ class _QuizRunnerState extends State<_QuizRunner> {
               MascotBubble(
                 companion: companionForTurn(_index),
                 mood: _selected == null
-                    ? TwinMood.happy
-                    : (wasCorrect ? TwinMood.happy : TwinMood.soft),
+                    ? MascotMood.happy
+                    : (wasCorrect ? MascotMood.celebrate : MascotMood.sad),
                 text: tr(_selected == null
                     ? mascotLineKey(
                         companionForTurn(_index), MascotLine.ask, _index)
@@ -2524,15 +2554,8 @@ class _QuizRunnerState extends State<_QuizRunner> {
                         Column(
                           children: [
                             Center(
-                              child: ClipOval(
-                                child: Image.asset(
-                                  companionAsset(companionForTurn(total - 1)),
-                                  width: 200,
-                                  height: 200,
-                                  fit: BoxFit.cover,
-                                  filterQuality: FilterQuality.medium,
-                                ),
-                              ),
+                              child: const NucleImage(
+                                  size: 200, mood: MascotMood.celebrate),
                             ),
                             const SizedBox(height: 20),
                             Text(title,

@@ -2,7 +2,7 @@
 
 <!-- Tarjeta del widget de inicio (mejorado, 2026-11-18, diseño v3
      aprobado por Kristian: tarjeta estilo Duolingo, cara de
-     Brenda, llama + racha, tip, meta del día con barra teal,
+     Nucle, llama + racha, tip, meta del día con barra teal,
      corazón + vidas sobre 10 y rayo + puntos).
      Los colores salen de widget_colors.xml (con variante night en
      modo oscuro: tarjeta oscura, texto claro; los acentos quedan
@@ -18,8 +18,8 @@
     android:orientation="vertical"
     android:padding="14dp">
 
-    <!-- Cara de Brenda + "Quemia" + llama y racha. La cara se pinta
-         en el proveedor (bitmap circular desde assets/brenda.png);
+    <!-- Cara de Nucle + "Quemia" + llama y racha. La cara se pinta
+         en el proveedor (bitmap circular desde assets/nucle_notif.png);
          si no se puede leer, el ImageView queda vacío. -->
     <LinearLayout
         android:layout_width="match_parent"

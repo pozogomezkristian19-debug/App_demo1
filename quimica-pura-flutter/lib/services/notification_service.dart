@@ -193,7 +193,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../data/i18n/content_i18n.dart';
 import '../data/questions.dart';
-import '../widgets/twin_avatars.dart';
+import '../widgets/mascot_avatars.dart';
 import 'accent.dart';
 import 'auth_service.dart';
 import 'localization.dart';
@@ -921,7 +921,7 @@ class NotificationService {
   /// "Repasar ahora". Si el compañero no se puede copiar, sale sin
   /// icono grande, pero con todo lo demás.
   static Future<NotificationDetails> _details() async {
-    final largeIcon = await _twinLargeIcon();
+    final largeIcon = await _mascotLargeIcon();
     return NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
@@ -947,7 +947,7 @@ class NotificationService {
   /// recordatorios PROGRAMADOS siguen en 'melli_study_reminders'
   /// con [_details] sin tocar.
   static Future<NotificationDetails> _testDetails() async {
-    final largeIcon = await _twinLargeIcon();
+    final largeIcon = await _mascotLargeIcon();
     return NotificationDetails(
       android: AndroidNotificationDetails(
         _testChannelId,
@@ -964,17 +964,18 @@ class NotificationService {
     );
   }
 
-  /// Icono grande: el compañero del día (Brenda, Britany o
-  /// Kristian). El PNG del asset se copia a un archivo temporal y se
+  /// Icono grande: Nucle (el único compañero). El PNG del asset se copia a un archivo temporal y se
   /// usa con FilePathAndroidBitmap: los binarios del repo viajan como
   /// .b64 y los decodifica el workflow, así que añadir un drawable
   /// PNG nuevo obligaría a tocar el workflow. Si la copia falla,
   /// null (la notificación sale sin icono grande, pero sale).
-  static Future<AndroidBitmap<Object>?> _twinLargeIcon() async {
+  static Future<AndroidBitmap<Object>?> _mascotLargeIcon() async {
     try {
       final companion = companionOfTheDay();
-      final asset = companionAsset(companion);
-      final name = 'melli_notif_${companion.name}.png';
+      // Nucle va sobre disco blanco (assets/nucle_notif.png) para
+      // que se vea bien en el círculo del aviso.
+      const asset = 'assets/nucle_notif.png';
+      final name = 'quemia_notif_${companion.name}.png';
       // La copia es "lo mejor posible": si el disco tarda demasiado,
       // no se bloquea la programación de los avisos (ni el avance del
       // onboarding): se sigue sin icono grande, pero el aviso sale.
@@ -1072,7 +1073,7 @@ class NotificationService {
   /// Una notificación de prueba, ahora mismo (botón "Probar" del
   /// recordatorio). Sirve para comprobar en el teléfono que los avisos
   /// llegan y que el permiso está dado. Usa los detalles de prueba
-  /// ([_testDetails]: icono, gemela y acción, en el canal propio de
+  /// ([_testDetails]: icono, mascota y acción, en el canal propio de
   /// prueba con Importance.high, ronda #7). Si sale, queda anotada la
   /// hora para el diagnóstico (ronda #6, punto 2): si esta llega y
   /// los programados no, el problema era la programación, no el
@@ -1381,7 +1382,7 @@ class NotificationService {
       }
       final title = reminderTitle(_reminderFirstName(), AppLang.code);
       final body = tr('liveCountdownBody');
-      final largeIconPath = await _twinLargeIconPath();
+      final largeIconPath = await _mascotLargeIconPath();
       final endsAt = liveCountdownEndsAt(now);
       final fireTime = await countdownFireTimeForToday(now: now);
       if (shouldShowLiveCountdown(now: now, fireTime: fireTime)) {
@@ -1456,14 +1457,16 @@ class NotificationService {
   static DateTime liveCountdownEndsAt(DateTime now) =>
       DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
 
-  /// Ruta del PNG de la melliza del día en un archivo temporal, o
+  /// Ruta del PNG del compañero del día en un archivo temporal, o
   /// null si no se puede copiar (en web siempre null). Igual que
-  /// _twinLargeIcon, pero devuelve la ruta para el aviso nativo.
-  static Future<String?> _twinLargeIconPath() async {
+  /// _mascotLargeIcon, pero devuelve la ruta para el aviso nativo.
+  static Future<String?> _mascotLargeIconPath() async {
     try {
       final companion = companionOfTheDay();
-      final asset = companionAsset(companion);
-      final name = 'melli_notif_${companion.name}.png';
+      // Nucle va sobre disco blanco (assets/nucle_notif.png) para
+      // que se vea bien en el círculo del aviso.
+      const asset = 'assets/nucle_notif.png';
+      final name = 'quemia_notif_${companion.name}.png';
       return await Future<String?>(() => copyAssetToTemp(asset, name))
           .timeout(const Duration(seconds: 3));
     } catch (_) {
@@ -1666,7 +1669,7 @@ class NotificationService {
   /// y estilo que los recordatorios de repaso (icono grande con el
   /// compañero del día, acento teal), pero sin la acción "Repasar ahora".
   static Future<NotificationDetails> _updateReminderDetails() async {
-    final largeIcon = await _twinLargeIcon();
+    final largeIcon = await _mascotLargeIcon();
     return NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,

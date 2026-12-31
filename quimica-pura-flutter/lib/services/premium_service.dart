@@ -350,6 +350,7 @@ class PremiumService {
   Future<bool> submitPaymentRequest({
     required String plan,
     String screenshotData = '',
+    String transactionNumber = '',
   }) async {
     final uid = _uid ?? AuthService.currentUid;
     if (uid == null || uid.isEmpty) {
@@ -404,6 +405,7 @@ class PremiumService {
           'screenshotUrl': '',
           'screenshotPath': '',
           'screenshotData': screenshotData,
+          'transactionNumber': transactionNumber.trim(),
           'status': 'pending',
           'reason': '',
           'createdAt': DateTime.now(),

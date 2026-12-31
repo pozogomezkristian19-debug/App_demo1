@@ -255,7 +255,7 @@ class _ResolverScreenState extends State<ResolverScreen> {
   @override
   Widget build(BuildContext context) {
     // Organización 6.3 (corrección de Kristian, 2026-11-11): logo
-    // de las gemelas arriba, "Quemia / Química Pura — Universidad",
+    // de las mascota arriba, "Quemia / Química Pura — Universidad",
     // tarjeta de introducción, chips rectangulares y cada
     // solucionador en su propia tarjeta redondeada con separación.
     // El rediseño Duolingo había quitado el logo y la tarjeta y
@@ -284,7 +284,7 @@ class _ResolverScreenState extends State<ResolverScreen> {
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
-        // Logo de las gemelas + nombre de la app.
+        // Logo (Nucle) + nombre de la app.
         const Center(child: BrandLogo(size: 112)),
         const SizedBox(height: 8),
         Text('Quemia',

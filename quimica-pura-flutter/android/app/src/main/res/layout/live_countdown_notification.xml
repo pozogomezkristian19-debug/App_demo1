@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Contenido del aviso de la cuenta atrás EN VIVO (Kristian
      2026-11-16): IGUAL que la notificación de Duolingo de su
-     captura: icono de la melliza a la izquierda, título a la
+     captura: icono de la mascota a la izquierda, título a la
      derecha y la cuenta atrás en ROJO debajo del título. El
      Chronometer va bajando solo, segundo a segundo, sin que la app
      tenga que re-publicar el aviso (es un RemoteViews, el sistema

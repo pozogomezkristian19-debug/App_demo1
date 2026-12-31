@@ -1,7 +1,7 @@
 name: quimica_pura
 description: "Melli-Qui — Química Pura para universidad: solucionadores paso a paso, tabla periódica interactiva, temas de estudio, tests con explicación y tips de examen."
 publish_to: 'none'
-version: 1.0.5+6
+version: 1.0.6+7
 
 environment:
   sdk: ^3.5.0
@@ -44,13 +44,13 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/logo.png
     - assets/app_icon.png
+    # Nucle, la mascota de Quemia (2026-12-17).
+    - assets/nucle_logo.png
+    - assets/nucle/
+    - assets/nucle_notif.png
+    - assets/avatar_nucle.png
     - assets/ring_logo.png
-    - assets/twins.png
-    - assets/brenda.png
-    - assets/britany.png
-    - assets/kristian.png
     - assets/whatsapp.png
     - assets/laurel_oro.png
     - assets/laurel_plata.png
@@ -139,7 +139,6 @@ flutter:
     # (canvas 1080x1080, 25 fps, 8 s en bucle, sin imágenes).
     # DECISIÓN de Kristian 2026-11-14 ~01:51: "Se queda así con la
     # chica saludando" — la animación se queda aunque no sea Brenda.
-    - assets/girl_wave.json
     # Matraces de ciencia de la Bienvenida (Lottie, Kristian
     # 2026-11-14: la animación "science" de LottieFiles): JSON
     # descargado de

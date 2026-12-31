@@ -14,7 +14,7 @@ import '../services/referral_service.dart';
 import '../services/user_prefs.dart';
 import 'duo_button.dart';
 import 'motion.dart';
-import 'twin_avatars.dart';
+import 'mascot_avatars.dart';
 
 /// Flujo de elegir/cambiar el nombre de usuario: UsernameChoicePage
 /// con el nombre actual ya escrito; al guardar muestra
@@ -147,6 +147,7 @@ class _UsernameChangeWaitScreen extends StatelessWidget {
                     companion: companionOfTheDay(),
                     size: 120,
                     ring: false,
+                    mood: MascotMood.celebrate,
                   ),
                 ),
               ),
@@ -193,7 +194,7 @@ class _UsernameChangeWaitScreen extends StatelessWidget {
 }
 
 /// "¡Se ve genial!" (punto 10): tras guardar el nombre de usuario.
-/// La melliza del día (nunca el búho), el nombre con @ y el botón
+/// El compañero del día (nunca el búho), el nombre con @ y el botón
 /// OK que vuelve a Cuenta.
 class _UsernameSavedScreen extends StatelessWidget {
   const _UsernameSavedScreen({
@@ -217,9 +218,9 @@ class _UsernameSavedScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Celebración por fases (pulido 2026-11-16): melliza
+              // Celebración por fases (pulido 2026-11-16): mascota
               // → título → texto → @nombre → botón, 100 ms entre
-              // fases, nunca todo a la vez. La melliza queda
+              // fases, nunca todo a la vez. La mascota queda
               // ESTÁTICA (Kristian 2026-11-16: sin animación de
               // la mascota — el salto con estrellitas se quitó).
               StaggeredEntrance(
@@ -229,6 +230,7 @@ class _UsernameSavedScreen extends StatelessWidget {
                     companion: companionOfTheDay(),
                     size: 120,
                     ring: false,
+                    mood: MascotMood.celebrate,
                   ),
                 ),
               ),

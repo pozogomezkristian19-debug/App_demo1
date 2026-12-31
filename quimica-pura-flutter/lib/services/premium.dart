@@ -156,13 +156,13 @@ int premiumPriceFor(String planId, Map<String, int> prices) =>
     prices[planId] ?? premiumPlanById(planId)?.examplePrice ?? 0;
 
 /// Precio en CUP con separador de miles español: 250 → '250',
-/// 600 → '600', 1800 → '1.800'. Para que el paywall enseñe
-/// '1.800 CUP' como la maqueta, no '1800 CUP'.
+/// 600 → '600', 1800 → '1,800'. Formato cubano (coma de miles),
+/// regla de Kristian 2026-12-10.
 String formatCupPrice(int price) {
   final digits = price.abs().toString();
   final out = StringBuffer();
   for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) out.write('.');
+    if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
     out.write(digits[i]);
   }
   return (price < 0 ? '-' : '') + out.toString();
@@ -182,7 +182,7 @@ class TransfermovilDetails {
   /// Número de TARJETA destino (ejemplo '9225 1234 5678 9012').
   final String card;
 
-  /// Número de teléfono / Transfermóvil (ejemplo '5356519431').
+  /// Número de teléfono / Transfermóvil (ejemplo '5350000000').
   final String number;
 
   /// Detalles del pago (ejemplo 'Titular: Quemia · Concepto:
@@ -193,10 +193,13 @@ class TransfermovilDetails {
   final bool isExample;
 }
 
-const String kExampleTransfermovilCard = '9225 1234 5678 9012';
-const String kExampleTransfermovilNumber = '5356519431';
-const String kExamplePaymentDetails =
-    'Titular: Quemia · Concepto: Premium Quemia';
+// 1.0.6 (Kristian 2026-12-30): pago por transferencia a la tarjeta
+// que pone el equipo en settings/app. SIN ejemplos ni números de
+// relleno: si no hay tarjeta, el pago no se enseña (queda en pausa).
+// El número de teléfono ya no se enseña en ningún sitio.
+const String kExampleTransfermovilCard = '';
+const String kExampleTransfermovilNumber = '';
+const String kExamplePaymentDetails = '';
 
 /// Parsea los 3 campos de Transfermóvil de settings/app. Un campo
 /// vacío o ausente usa su ejemplo y marca [isExample] = true.
@@ -210,9 +213,8 @@ TransfermovilDetails parseTransfermovilDetails(Map<String, dynamic> settings) {
   final card = read('transfermovilCard', kExampleTransfermovilCard);
   final number = read('transfermovilNumber', kExampleTransfermovilNumber);
   final details = read('paymentDetails', kExamplePaymentDetails);
-  final isExample = card == kExampleTransfermovilCard ||
-      number == kExampleTransfermovilNumber ||
-      details == kExamplePaymentDetails;
+  // «Ejemplo» = no hay tarjeta real: el pago se esconde.
+  final isExample = card.isEmpty;
   return TransfermovilDetails(
     card: card,
     number: number,
